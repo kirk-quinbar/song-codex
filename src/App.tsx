@@ -1,0 +1,327 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Menu } from 'lucide-react';
+import { AlbumsWorkspace } from './components/AlbumsWorkspace';
+import { ArtistsWorkspace } from './components/ArtistsWorkspace';
+import { AuthPage } from './components/AuthPage';
+import { ContactView } from './components/ContactView';
+import { FirebaseSetupCard } from './components/FirebaseSetupCard';
+import { HomeView } from './components/HomeView';
+import { IdeasWorkspace } from './components/IdeasWorkspace';
+import { SettingsView } from './components/SettingsView';
+import { Sidebar, type NavPage } from './components/Sidebar';
+import { SongsWorkspace } from './components/SongsWorkspace';
+import { ThemeToggle } from './components/ThemeToggle';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { subscribeToUserAlbums } from './services/albumsService';
+import { subscribeToUserArtists } from './services/artistsService';
+import { subscribeToUserIdeas } from './services/ideasService';
+import { subscribeToUserSongs } from './services/songsService';
+import type { Album } from './types/album';
+import type { Artist } from './types/artist';
+import type { Idea } from './types/idea';
+import type { Song } from './types/song';
+import { getPageFromPathname, getPathForPage, PAGE_TITLES } from './utils/navigation';
+
+function WorkspaceShell() {
+  const { user, loading: authLoading, configured } = useAuth();
+  const [activePage, setActivePage] = useState<NavPage>(() =>
+    getPageFromPathname(window.location.pathname)
+  );
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const wasSignedOutRef = useRef(false);
+
+  const navigateToPage = useCallback((nextPage: NavPage) => {
+    setActivePage(nextPage);
+    const targetPath = getPathForPage(nextPage);
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      wasSignedOutRef.current = true;
+      return;
+    }
+    if (wasSignedOutRef.current) {
+      wasSignedOutRef.current = false;
+      navigateToPage('home');
+    }
+  }, [authLoading, navigateToPage, user]);
+
+  useEffect(() => {
+    const expectedPath = getPathForPage(activePage);
+    if (window.location.pathname !== expectedPath) {
+      window.history.replaceState(null, '', expectedPath);
+    }
+    document.title = PAGE_TITLES[activePage];
+  }, [activePage]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setActivePage(getPageFromPathname(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const [ideas, setIdeas] = useState<Idea[]>([]);
+  const [ideasLoading, setIdeasLoading] = useState(true);
+  const [ideasError, setIdeasError] = useState('');
+  const [selectedIdeaId, setSelectedIdeaId] = useState<string | null>(null);
+  const [ideasRetryToken, setIdeasRetryToken] = useState(0);
+
+  const [songs, setSongs] = useState<Song[]>([]);
+  const [songsLoading, setSongsLoading] = useState(true);
+  const [songsError, setSongsError] = useState('');
+  const [selectedSongId, setSelectedSongId] = useState<string | null>(null);
+  const [songsRetryToken, setSongsRetryToken] = useState(0);
+
+  const [artists, setArtists] = useState<Artist[]>([]);
+  const [artistsLoading, setArtistsLoading] = useState(true);
+  const [artistsError, setArtistsError] = useState('');
+  const [selectedArtistId, setSelectedArtistId] = useState<string | null>(null);
+  const [artistsRetryToken, setArtistsRetryToken] = useState(0);
+
+  const [albums, setAlbums] = useState<Album[]>([]);
+  const [albumsLoading, setAlbumsLoading] = useState(true);
+  const [albumsError, setAlbumsError] = useState('');
+  const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
+  const [albumsRetryToken, setAlbumsRetryToken] = useState(0);
+
+  useEffect(() => {
+    if (!user) {
+      setIdeas([]);
+      setIdeasLoading(false);
+      setIdeasError('');
+      setSelectedIdeaId(null);
+      return;
+    }
+
+    setIdeasLoading(true);
+    setIdeasError('');
+
+    const unsubscribe = subscribeToUserIdeas(
+      user.uid,
+      (items) => {
+        setIdeas(items);
+        setIdeasLoading(false);
+        setIdeasError('');
+      },
+      (err) => {
+        setIdeasError(err.message);
+        setIdeasLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [user, ideasRetryToken]);
+
+  useEffect(() => {
+    if (!user) {
+      setSongs([]);
+      setSongsLoading(false);
+      setSongsError('');
+      setSelectedSongId(null);
+      return;
+    }
+
+    setSongsLoading(true);
+    setSongsError('');
+
+    const unsubscribe = subscribeToUserSongs(
+      user.uid,
+      (items) => {
+        setSongs(items);
+        setSongsLoading(false);
+        setSongsError('');
+      },
+      (err) => {
+        setSongsError(err.message);
+        setSongsLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [user, songsRetryToken]);
+
+  useEffect(() => {
+    if (!user) {
+      setArtists([]);
+      setArtistsLoading(false);
+      setArtistsError('');
+      setSelectedArtistId(null);
+      return;
+    }
+
+    setArtistsLoading(true);
+    setArtistsError('');
+
+    const unsubscribe = subscribeToUserArtists(
+      user.uid,
+      (items) => {
+        setArtists(items);
+        setArtistsLoading(false);
+        setArtistsError('');
+      },
+      (err) => {
+        setArtistsError(err.message);
+        setArtistsLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [user, artistsRetryToken]);
+
+  useEffect(() => {
+    if (!user) {
+      setAlbums([]);
+      setAlbumsLoading(false);
+      setAlbumsError('');
+      setSelectedAlbumId(null);
+      return;
+    }
+
+    setAlbumsLoading(true);
+    setAlbumsError('');
+
+    const unsubscribe = subscribeToUserAlbums(
+      user.uid,
+      (items) => {
+        setAlbums(items);
+        setAlbumsLoading(false);
+        setAlbumsError('');
+      },
+      (err) => {
+        setAlbumsError(err.message);
+        setAlbumsLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [user, albumsRetryToken]);
+
+  if (!configured) {
+    return <FirebaseSetupCard />;
+  }
+
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-9 w-9 animate-spin rounded-full border-3 border-indigo-600 border-t-transparent" />
+          <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+            Loading workspace...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthPage />;
+  }
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <Sidebar
+        activePage={activePage}
+        onSelectPage={navigateToPage}
+        ideaCount={ideas.filter((idea) => !idea.archived).length}
+        songCount={songs.length}
+        artistCount={artists.length}
+        albumCount={albums.length}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Mobile Top Header */}
+        <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden dark:border-slate-800 dark:bg-slate-900">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open navigation menu"
+            className="inline-flex items-center gap-2 rounded-lg p-1.5 text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <Menu className="h-5 w-5" />
+            <span className="text-sm font-semibold">SongCodex</span>
+          </button>
+          <ThemeToggle />
+        </header>
+
+        <main className="min-h-0 flex-1 overflow-hidden">
+          {activePage === 'home' && (
+            <HomeView
+              activeIdeaCount={ideas.filter((idea) => !idea.archived).length}
+              archivedIdeaCount={ideas.filter((idea) => idea.archived).length}
+              artistCount={artists.length}
+              albumCount={albums.length}
+              songCount={songs.length}
+              onNavigate={navigateToPage}
+            />
+          )}
+          {activePage === 'ideas' && (
+            <IdeasWorkspace
+              ideas={ideas}
+              loading={ideasLoading}
+              firestoreError={ideasError}
+              onRetryFirestore={() => setIdeasRetryToken((n) => n + 1)}
+              selectedIdeaId={selectedIdeaId}
+              onSelectIdeaId={setSelectedIdeaId}
+            />
+          )}
+          {activePage === 'songs' && (
+            <SongsWorkspace
+              songs={songs}
+              artists={artists}
+              albums={albums}
+              loading={songsLoading}
+              firestoreError={songsError}
+              onRetryFirestore={() => setSongsRetryToken((n) => n + 1)}
+              selectedSongId={selectedSongId}
+              onSelectSongId={setSelectedSongId}
+            />
+          )}
+          {activePage === 'artists' && (
+            <ArtistsWorkspace
+              artists={artists}
+              loading={artistsLoading}
+              firestoreError={artistsError}
+              onRetryFirestore={() => setArtistsRetryToken((n) => n + 1)}
+              selectedArtistId={selectedArtistId}
+              onSelectArtistId={setSelectedArtistId}
+            />
+          )}
+          {activePage === 'albums' && (
+            <AlbumsWorkspace
+              albums={albums}
+              artists={artists}
+              loading={albumsLoading}
+              firestoreError={albumsError}
+              onRetryFirestore={() => setAlbumsRetryToken((n) => n + 1)}
+              selectedAlbumId={selectedAlbumId}
+              onSelectAlbumId={setSelectedAlbumId}
+            />
+          )}
+          {activePage === 'settings' && <SettingsView />}
+          {activePage === 'contact' && <ContactView />}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <ThemeProvider>
+      <AuthProvider>
+        <WorkspaceShell />
+      </AuthProvider>
+    </ThemeProvider>
+  );
+}
+
+export default App;

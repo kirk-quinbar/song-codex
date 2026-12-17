@@ -1,0 +1,428 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model (SongCodex)
+    // ===============================================================
+    //
+    // Database: Cloud Firestore Standard Edition ((default))
+    // Auth: Firebase Auth (Email/Password, Google Sign-In)
+    //
+    // Collection: ideas
+    // Document ID: {ideaId} (auto-generated or client-supplied ID)
+    // Access: Strictly private to the authenticated owner (userId == request.auth.uid).
+    // Fields:
+    //   - userId: string (required, 1..128 chars, immutable, must equal request.auth.uid on create)
+    //   - title: string (required, 1..200 chars)
+    //   - details: string (required, 0..20000 chars)
+    //   - archived: bool (required)
+    //   - createdAt: timestamp (required, immutable, must equal request.time on create)
+    //   - updatedAt: timestamp (required, must equal request.time on create and update)
+    //
+    // Collection: songs
+    // Document ID: {songId} (auto-generated or client-supplied ID)
+    // Access: Strictly private to the authenticated owner (userId == request.auth.uid).
+    // Fields:
+    //   - userId: string (required, 1..128 chars, immutable, must equal request.auth.uid on create)
+    //   - title: string (required, 1..200 chars)
+    //   - description: string (required, 0..10000 chars)
+    //   - image: string (required, 0..200000 chars, empty, http(s) URL, or JPG/PNG data URL)
+    //   - lyrics: string (required, 0..50000 chars)
+    //   - styles: string (required, 0..10000 chars)
+    //   - artistId: string (required, 0..128 chars, empty when no artist is linked)
+    //   - albumId: string (required, 0..128 chars, empty when no album is linked)
+    //   - createdAt: timestamp (required, immutable, must equal request.time on create)
+    //   - updatedAt: timestamp (required, must equal request.time on create and update)
+    //
+    // Collection: artists
+    // Document ID: {artistId} (auto-generated or client-supplied ID)
+    // Access: Strictly private to the authenticated owner (userId == request.auth.uid).
+    // Fields:
+    //   - userId: string (required, 1..128 chars, immutable, must equal request.auth.uid on create)
+    //   - artistName: string (required, 1..200 chars)
+    //   - artistImage: string (required, 0..200000 chars, empty, http(s) URL, or JPG/PNG data URL)
+    //   - members: list of maps (required, max 20 items, each { name: string 1..120, title: string 0..120 })
+    //   - createdDate: timestamp (required, immutable, must equal request.time on create)
+    //   - modifiedDate: timestamp (required, must equal request.time on create and update)
+    //
+    // Collection: albums
+    // Document ID: {albumId} (auto-generated or client-supplied ID)
+    // Access: Strictly private to the authenticated owner (userId == request.auth.uid).
+    // Fields:
+    //   - userId: string (required, 1..128 chars, immutable, must equal request.auth.uid on create)
+    //   - title: string (required, 1..200 chars)
+    //   - description: string (required, 0..10000 chars)
+    //   - image: string (required, 0..200000 chars, empty, http(s) URL, or JPG/PNG data URL)
+    //   - artistId: string (required, 0..128 chars, empty when no artist is linked)
+    //   - createdAt: timestamp (required, immutable, must equal request.time on create)
+    //   - updatedAt: timestamp (required, must equal request.time on create and update)
+    //
+    // Collection: contactMessages
+    // Document ID: {messageId} (auto-generated ID)
+    // Access: Authenticated owner may create and read their own submissions; immutable after create.
+    // Fields:
+    //   - userId: string (required, 1..128 chars, immutable, must equal request.auth.uid on create)
+    //   - name: string (required, 0..120 chars)
+    //   - email: string (required, 1..200 chars)
+    //   - category: string (required, enum: ['general', 'bug', 'feature', 'account'])
+    //   - subject: string (required, 1..200 chars)
+    //   - message: string (required, 1..5000 chars)
+    //   - createdAt: timestamp (required, must equal request.time on create)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user matches the given userId
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated user owns the existing document via resource.data.userId
+    function isDocOwner() {
+      return isAuthenticated() &&
+        resource.data.userId == request.auth.uid;
+    }
+
+    // Verify userId matches the authenticated user on create
+    function uidUnchanged() {
+      return ('userId' in request.resource.data) &&
+        request.resource.data.userId is string &&
+        request.resource.data.userId == request.auth.uid;
+    }
+
+    // Ensure userId is not modified on update
+    function uidNotModified() {
+      return ('userId' in request.resource.data) &&
+        request.resource.data.userId is string &&
+        request.resource.data.userId == resource.data.userId;
+    }
+
+    // Validate required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that specified immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string type and inclusive length bounds
+    function validStringLength(data, field, minLen, maxLen) {
+      return data[field] is string &&
+        data[field].size() >= minLen &&
+        data[field].size() <= maxLen;
+    }
+
+    // Validate optional image string (empty, http/https URL, or JPG/PNG data URL)
+    function isValidImageString(img) {
+      return img is string &&
+        img.size() <= 200000 &&
+        (
+          img.size() == 0 ||
+          img.matches('^https://.*') ||
+          img.matches('^http://.*') ||
+          img.matches('^data:image/(png|jpeg);base64,[A-Za-z0-9+/=]+$')
+        );
+    }
+
+    // ===============================================================
+    // Domain Validators — Ideas
+    // ===============================================================
+
+    function ideaFields() {
+      return [
+        'userId',
+        'title',
+        'details',
+        'archived',
+        'createdAt',
+        'updatedAt'
+      ];
+    }
+
+    function isValidIdea(data) {
+      return hasRequiredFields(ideaFields()) &&
+        hasOnlyAllowedFields(ideaFields()) &&
+        validStringLength(data, 'userId', 1, 128) &&
+        validStringLength(data, 'title', 1, 200) &&
+        validStringLength(data, 'details', 0, 20000) &&
+        data.archived is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    // ===============================================================
+    // Domain Validators — Songs
+    // ===============================================================
+
+    function songFields() {
+      return [
+        'userId',
+        'title',
+        'description',
+        'image',
+        'lyrics',
+        'styles',
+        'artistId',
+        'albumId',
+        'createdAt',
+        'updatedAt'
+      ];
+    }
+
+    function isValidSong(data) {
+      return hasRequiredFields(songFields()) &&
+        hasOnlyAllowedFields(songFields()) &&
+        validStringLength(data, 'userId', 1, 128) &&
+        validStringLength(data, 'title', 1, 200) &&
+        validStringLength(data, 'description', 0, 10000) &&
+        isValidImageString(data.image) &&
+        validStringLength(data, 'lyrics', 0, 50000) &&
+        validStringLength(data, 'styles', 0, 10000) &&
+        validStringLength(data, 'artistId', 0, 128) &&
+        validStringLength(data, 'albumId', 0, 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    // ===============================================================
+    // Domain Validators — Artists
+    // ===============================================================
+
+    function artistFields() {
+      return [
+        'userId',
+        'artistName',
+        'artistImage',
+        'members',
+        'createdDate',
+        'modifiedDate'
+      ];
+    }
+
+    function isValidArtistMember(member) {
+      return member is map &&
+        member.keys().hasAll(['name', 'title']) &&
+        member.keys().hasOnly(['name', 'title']) &&
+        member.name is string &&
+        member.name.size() >= 1 &&
+        member.name.size() <= 120 &&
+        member.title is string &&
+        member.title.size() >= 0 &&
+        member.title.size() <= 120;
+    }
+
+    function isValidMembers(members) {
+      return members is list &&
+        members.size() <= 20 &&
+        (members.size() < 1 || isValidArtistMember(members[0])) &&
+        (members.size() < 2 || isValidArtistMember(members[1])) &&
+        (members.size() < 3 || isValidArtistMember(members[2])) &&
+        (members.size() < 4 || isValidArtistMember(members[3])) &&
+        (members.size() < 5 || isValidArtistMember(members[4])) &&
+        (members.size() < 6 || isValidArtistMember(members[5])) &&
+        (members.size() < 7 || isValidArtistMember(members[6])) &&
+        (members.size() < 8 || isValidArtistMember(members[7])) &&
+        (members.size() < 9 || isValidArtistMember(members[8])) &&
+        (members.size() < 10 || isValidArtistMember(members[9])) &&
+        (members.size() < 11 || isValidArtistMember(members[10])) &&
+        (members.size() < 12 || isValidArtistMember(members[11])) &&
+        (members.size() < 13 || isValidArtistMember(members[12])) &&
+        (members.size() < 14 || isValidArtistMember(members[13])) &&
+        (members.size() < 15 || isValidArtistMember(members[14])) &&
+        (members.size() < 16 || isValidArtistMember(members[15])) &&
+        (members.size() < 17 || isValidArtistMember(members[16])) &&
+        (members.size() < 18 || isValidArtistMember(members[17])) &&
+        (members.size() < 19 || isValidArtistMember(members[18])) &&
+        (members.size() < 20 || isValidArtistMember(members[19]));
+    }
+
+    function isValidArtist(data) {
+      return hasRequiredFields(artistFields()) &&
+        hasOnlyAllowedFields(artistFields()) &&
+        validStringLength(data, 'userId', 1, 128) &&
+        validStringLength(data, 'artistName', 1, 200) &&
+        isValidImageString(data.artistImage) &&
+        isValidMembers(data.members) &&
+        data.createdDate is timestamp &&
+        data.modifiedDate is timestamp &&
+        data.modifiedDate == request.time;
+    }
+
+    // ===============================================================
+    // Domain Validators — Albums
+    // ===============================================================
+
+    function albumFields() {
+      return [
+        'userId',
+        'title',
+        'description',
+        'image',
+        'artistId',
+        'createdAt',
+        'updatedAt'
+      ];
+    }
+
+    function isValidAlbum(data) {
+      return hasRequiredFields(albumFields()) &&
+        hasOnlyAllowedFields(albumFields()) &&
+        validStringLength(data, 'userId', 1, 128) &&
+        validStringLength(data, 'title', 1, 200) &&
+        validStringLength(data, 'description', 0, 10000) &&
+        isValidImageString(data.image) &&
+        validStringLength(data, 'artistId', 0, 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    // ===============================================================
+    // Domain Validators — Contact Messages
+    // ===============================================================
+
+    function contactMessageFields() {
+      return [
+        'userId',
+        'name',
+        'email',
+        'category',
+        'subject',
+        'message',
+        'createdAt'
+      ];
+    }
+
+    function isValidContactCategory(category) {
+      return category is string &&
+        category in ['general', 'bug', 'feature', 'account'];
+    }
+
+    function isValidContactMessage(data) {
+      return hasRequiredFields(contactMessageFields()) &&
+        hasOnlyAllowedFields(contactMessageFields()) &&
+        validStringLength(data, 'userId', 1, 128) &&
+        validStringLength(data, 'name', 0, 120) &&
+        validStringLength(data, 'email', 1, 200) &&
+        isValidContactCategory(data.category) &&
+        validStringLength(data, 'subject', 1, 200) &&
+        validStringLength(data, 'message', 1, 5000) &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /ideas/{ideaId} {
+      allow read: if isDocOwner();
+
+      allow create: if isAuthenticated() &&
+        uidUnchanged() &&
+        isOwner(request.resource.data.userId) &&
+        isValidIdea(request.resource.data) &&
+        request.resource.data.createdAt == request.time;
+
+      allow update: if isDocOwner() &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['userId', 'createdAt']) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        isValidIdea(request.resource.data);
+
+      allow delete: if isDocOwner();
+    }
+
+    match /songs/{songId} {
+      allow read: if isDocOwner();
+
+      allow create: if isAuthenticated() &&
+        uidUnchanged() &&
+        isOwner(request.resource.data.userId) &&
+        isValidSong(request.resource.data) &&
+        request.resource.data.createdAt == request.time;
+
+      allow update: if isDocOwner() &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['userId', 'createdAt']) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        isValidSong(request.resource.data);
+
+      allow delete: if isDocOwner();
+    }
+
+    match /artists/{artistId} {
+      allow read: if isDocOwner();
+
+      allow create: if isAuthenticated() &&
+        uidUnchanged() &&
+        isOwner(request.resource.data.userId) &&
+        isValidArtist(request.resource.data) &&
+        request.resource.data.createdDate == request.time;
+
+      allow update: if isDocOwner() &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['userId', 'createdDate']) &&
+        request.resource.data.createdDate == resource.data.createdDate &&
+        isValidArtist(request.resource.data);
+
+      allow delete: if isDocOwner();
+    }
+
+    match /albums/{albumId} {
+      allow read: if isDocOwner();
+
+      allow create: if isAuthenticated() &&
+        uidUnchanged() &&
+        isOwner(request.resource.data.userId) &&
+        isValidAlbum(request.resource.data) &&
+        request.resource.data.createdAt == request.time;
+
+      allow update: if isDocOwner() &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['userId', 'createdAt']) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        isValidAlbum(request.resource.data);
+
+      allow delete: if isDocOwner();
+    }
+
+    match /contactMessages/{messageId} {
+      allow read: if isDocOwner();
+
+      allow create: if isAuthenticated() &&
+        uidUnchanged() &&
+        isOwner(request.resource.data.userId) &&
+        isValidContactMessage(request.resource.data);
+
+      allow update, delete: if false;
+    }
+
+    // ===============================================================
+    // Default Deny
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
