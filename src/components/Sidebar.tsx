@@ -1,5 +1,6 @@
 import { Disc3, Home, Lightbulb, ListMusic, LogOut, Mail, Music, Settings, Users, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { BetaBadge, BetaTag } from './BetaBadge';
 import { ThemeToggle } from './ThemeToggle';
 
 export type NavPage =
@@ -14,6 +15,7 @@ export type NavPage =
 interface SidebarProps {
   activePage: NavPage;
   onSelectPage: (page: NavPage) => void;
+  onGoToLanding?: () => void;
   ideaCount: number;
   songCount: number;
   artistCount: number;
@@ -32,6 +34,7 @@ const WORKSPACE_ITEMS: { id: NavPage; label: string; icon: typeof Lightbulb }[] 
 export function Sidebar({
   activePage,
   onSelectPage,
+  onGoToLanding,
   ideaCount,
   songCount,
   artistCount,
@@ -117,19 +120,41 @@ export function Sidebar({
       >
         {/* Brand Header */}
         <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
-              <Music className="h-4.5 w-4.5" />
-            </div>
-            <div>
-              <span className="block text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-                SongCodex
-              </span>
-              <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Songwriting Studio
-              </span>
-            </div>
-          </div>
+          {(() => {
+            const brandContent = (
+              <>
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
+                  <Music className="h-4.5 w-4.5" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
+                      SongCodex
+                    </span>
+                    <BetaTag />
+                  </div>
+                  <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    Songwriting Studio
+                  </span>
+                </div>
+              </>
+            );
+            return onGoToLanding ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onGoToLanding();
+                  onCloseMobile();
+                }}
+                title="View SongCodex overview page"
+                className="flex items-center gap-2.5 text-left transition hover:opacity-85"
+              >
+                {brandContent}
+              </button>
+            ) : (
+              <div className="flex items-center gap-2.5">{brandContent}</div>
+            );
+          })()}
           <button
             type="button"
             onClick={onCloseMobile}
@@ -145,13 +170,15 @@ export function Sidebar({
           {renderNavButton({ id: 'home', label: 'Home', icon: Home })}
           <div className="my-2.5 border-t border-slate-200 dark:border-slate-800" />
           <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Workspace
+            Workspaces
           </p>
           {WORKSPACE_ITEMS.map(renderNavButton)}
         </nav>
 
-        {/* Bottom Theme Toggle, Settings & User Profile */}
+        {/* Bottom Beta Notice, Theme Toggle, Settings & User Profile */}
         <div className="space-y-2.5 border-t border-slate-200 p-3.5 dark:border-slate-800">
+          <BetaBadge tone="surface" onClick={() => handleNav('contact')} />
+
           <ThemeToggle variant="pill" />
 
           {renderNavButton({ id: 'settings', label: 'Settings', icon: Settings })}

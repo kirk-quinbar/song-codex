@@ -1,12 +1,28 @@
 import { useState, type FormEvent } from 'react';
-import { AlertCircle, ArrowRight, CheckCircle2, Lock, Mail, Music, Sparkles, User } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Lock,
+  Mail,
+  Music,
+  Sparkles,
+  User,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { formatFirebaseAuthError } from '../utils/authErrors';
+import { BetaBadge, BetaTag } from './BetaBadge';
+import { SiteFooter } from './SiteFooter';
 import { ThemeToggle } from './ThemeToggle';
 
 type AuthMode = 'signin' | 'signup' | 'reset';
 
-export function AuthPage() {
+interface AuthPageProps {
+  onBackToLanding?: () => void;
+}
+
+export function AuthPage({ onBackToLanding }: AuthPageProps) {
   const { signInWithEmail, signUpWithEmail, signInWithGoogle, resetPassword } = useAuth();
   const [mode, setMode] = useState<AuthMode>('signin');
   const [email, setEmail] = useState('');
@@ -58,8 +74,19 @@ export function AuthPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen bg-slate-50 dark:bg-slate-950">
-      <div className="absolute right-5 top-5 z-10">
+    <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
+      <div className="relative flex flex-1">
+      <div className="absolute right-5 top-5 z-10 flex items-center gap-2.5">
+        {onBackToLanding && (
+          <button
+            type="button"
+            onClick={onBackToLanding}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-xs font-medium text-slate-700 shadow-xs backdrop-blur-sm transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Home</span>
+          </button>
+        )}
         <ThemeToggle />
       </div>
 
@@ -68,11 +95,33 @@ export function AuthPage() {
         <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-indigo-400/20 blur-3xl" />
 
-        <div className="relative flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm">
-            <Music className="h-5 w-5 text-amber-300" />
-          </div>
-          <span className="text-lg font-semibold tracking-tight">SongCodex</span>
+        <div className="relative space-y-4">
+          {(() => {
+            const leftBrand = (
+              <>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm">
+                  <Music className="h-5 w-5 text-amber-300" />
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-lg font-semibold tracking-tight">SongCodex</span>
+                  <BetaTag tone="glass" />
+                </div>
+              </>
+            );
+            return onBackToLanding ? (
+              <button
+                type="button"
+                onClick={onBackToLanding}
+                className="group flex items-center gap-3 text-left transition hover:opacity-90"
+              >
+                {leftBrand}
+              </button>
+            ) : (
+              <div className="flex items-center gap-3">{leftBrand}</div>
+            );
+          })()}
+
+          <BetaBadge tone="glass" className="max-w-xs" />
         </div>
 
         <div className="relative max-w-md space-y-6">
@@ -102,6 +151,7 @@ export function AuthPage() {
               <Music className="h-4 w-4" />
             </div>
             <span className="text-base font-semibold text-slate-900 dark:text-white">SongCodex</span>
+            <BetaTag />
           </div>
 
           <div className="mb-6">
@@ -286,6 +336,9 @@ export function AuthPage() {
           </div>
         </div>
       </div>
+      </div>
+
+      <SiteFooter />
     </div>
   );
 }

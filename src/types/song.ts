@@ -23,3 +23,12 @@ export interface SongInput {
   artistId: string;
   albumId: string;
 }
+
+export interface SongRevision extends SongInput {
+  id: string;
+  songId: string;
+  userId: string;
+  versionNumber: number;
+  note: string;
+  createdAt: Timestamp | null;
+}

@@ -102,6 +102,15 @@ export function HomeView({
 
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-slate-50/70 dark:bg-slate-950">
+      <header className="border-b border-slate-200 bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+        <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+          Home
+        </h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Overview of your SongCodex songwriting studio and workspaces.
+        </p>
+      </header>
+
       <div className="mx-auto w-full max-w-5xl space-y-8 p-5 sm:p-8">
         {/* Hero / About Banner */}
         <section className="relative overflow-hidden rounded-3xl border border-indigo-200/70 bg-gradient-to-br from-indigo-600 via-violet-600 to-slate-900 p-7 text-white shadow-lg shadow-indigo-500/10 sm:p-10 dark:border-indigo-900/50">
@@ -114,9 +123,9 @@ export function HomeView({
               SongCodex — Songwriting Studio
             </div>
 
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
               One focused studio for your songwriting catalog.
-            </h1>
+            </h2>
 
             <p className="text-sm leading-relaxed text-indigo-100/90 sm:text-base">
               SongCodex helps songwriters organize their creative process from initial spark to

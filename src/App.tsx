@@ -3,12 +3,15 @@ import { Menu } from 'lucide-react';
 import { AlbumsWorkspace } from './components/AlbumsWorkspace';
 import { ArtistsWorkspace } from './components/ArtistsWorkspace';
 import { AuthPage } from './components/AuthPage';
+import { BetaTag } from './components/BetaBadge';
 import { ContactView } from './components/ContactView';
 import { FirebaseSetupCard } from './components/FirebaseSetupCard';
 import { HomeView } from './components/HomeView';
 import { IdeasWorkspace } from './components/IdeasWorkspace';
+import { LandingPage } from './components/LandingPage';
 import { SettingsView } from './components/SettingsView';
 import { Sidebar, type NavPage } from './components/Sidebar';
+import { SiteFooter } from './components/SiteFooter';
 import { SongsWorkspace } from './components/SongsWorkspace';
 import { ThemeToggle } from './components/ThemeToggle';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -21,47 +24,68 @@ import type { Album } from './types/album';
 import type { Artist } from './types/artist';
 import type { Idea } from './types/idea';
 import type { Song } from './types/song';
-import { getPageFromPathname, getPathForPage, PAGE_TITLES } from './utils/navigation';
+import {
+  getPathForRoute,
+  getRouteFromPathname,
+  isNavPage,
+  ROUTE_TITLES,
+  type AppRoute,
+} from './utils/navigation';
 
 function WorkspaceShell() {
-  const { user, loading: authLoading, configured } = useAuth();
-  const [activePage, setActivePage] = useState<NavPage>(() =>
-    getPageFromPathname(window.location.pathname)
+  const { user, loading: authLoading, configured, logout } = useAuth();
+  const [activeRoute, setActiveRoute] = useState<AppRoute>(() =>
+    getRouteFromPathname(window.location.pathname)
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const wasSignedOutRef = useRef(false);
 
-  const navigateToPage = useCallback((nextPage: NavPage) => {
-    setActivePage(nextPage);
-    const targetPath = getPathForPage(nextPage);
+  const navigateToRoute = useCallback((nextRoute: AppRoute) => {
+    setActiveRoute(nextRoute);
+    const targetPath = getPathForRoute(nextRoute);
     if (window.location.pathname !== targetPath) {
       window.history.pushState(null, '', targetPath);
     }
   }, []);
 
+  const navigateToPage = useCallback(
+    (nextPage: NavPage) => {
+      navigateToRoute(nextPage);
+    },
+    [navigateToRoute]
+  );
+
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
       wasSignedOutRef.current = true;
+      if (activeRoute !== 'landing' && activeRoute !== 'login') {
+        setActiveRoute('landing');
+      }
       return;
     }
     if (wasSignedOutRef.current) {
       wasSignedOutRef.current = false;
-      navigateToPage('home');
+      navigateToRoute('home');
+      return;
     }
-  }, [authLoading, navigateToPage, user]);
+    if (activeRoute === 'login') {
+      navigateToRoute('home');
+    }
+  }, [activeRoute, authLoading, navigateToRoute, user]);
 
   useEffect(() => {
-    const expectedPath = getPathForPage(activePage);
+    if (authLoading) return;
+    const expectedPath = getPathForRoute(activeRoute);
     if (window.location.pathname !== expectedPath) {
       window.history.replaceState(null, '', expectedPath);
     }
-    document.title = PAGE_TITLES[activePage];
-  }, [activePage]);
+    document.title = ROUTE_TITLES[activeRoute];
+  }, [activeRoute, authLoading]);
 
   useEffect(() => {
     const handlePopState = () => {
-      setActivePage(getPageFromPathname(window.location.pathname));
+      setActiveRoute(getRouteFromPathname(window.location.pathname));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -220,15 +244,35 @@ function WorkspaceShell() {
     );
   }
 
-  if (!user) {
-    return <AuthPage />;
+  if (activeRoute === 'landing') {
+    return (
+      <LandingPage
+        isAuthenticated={Boolean(user)}
+        userLabel={user?.displayName || user?.email || undefined}
+        onGoToLogin={() => navigateToRoute('login')}
+        onGoToStudio={() => navigateToRoute('home')}
+        onSwitchAccount={() => {
+          void (async () => {
+            await logout();
+            navigateToRoute('login');
+          })();
+        }}
+      />
+    );
   }
+
+  if (!user) {
+    return <AuthPage onBackToLanding={() => navigateToRoute('landing')} />;
+  }
+
+  const activePage: NavPage = isNavPage(activeRoute) ? activeRoute : 'home';
 
   return (
     <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <Sidebar
         activePage={activePage}
         onSelectPage={navigateToPage}
+        onGoToLanding={() => navigateToRoute('landing')}
         ideaCount={ideas.filter((idea) => !idea.archived).length}
         songCount={songs.length}
         artistCount={artists.length}
@@ -248,6 +292,7 @@ function WorkspaceShell() {
           >
             <Menu className="h-5 w-5" />
             <span className="text-sm font-semibold">SongCodex</span>
+            <BetaTag />
           </button>
           <ThemeToggle />
         </header>
@@ -309,6 +354,8 @@ function WorkspaceShell() {
           {activePage === 'settings' && <SettingsView />}
           {activePage === 'contact' && <ContactView />}
         </main>
+
+        <SiteFooter />
       </div>
     </div>
   );

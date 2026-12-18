@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   Disc3,
+  History,
   ListMusic,
   Plus,
   Search,
@@ -12,15 +13,23 @@ import {
   Users,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { createSong, deleteSong, updateSong } from '../services/songsService';
+import {
+  createSong,
+  createSongRevision,
+  deleteSong,
+  deleteSongRevision,
+  subscribeToSongRevisions,
+  updateSong,
+} from '../services/songsService';
 import type { Album } from '../types/album';
 import type { Artist } from '../types/artist';
-import type { Song, SongInput } from '../types/song';
+import type { Song, SongInput, SongRevision } from '../types/song';
 import { formatTimestamp } from '../utils/date';
 import { isValidImageInput } from '../utils/imageUpload';
 import { EditorFooterBar } from './EditorFooterBar';
 import { FirestoreErrorCard } from './FirestoreErrorCard';
 import { ImageField } from './ImageField';
+import { SongRevisionsModal } from './SongRevisionsModal';
 
 interface SongsWorkspaceProps {
   songs: Song[];
@@ -67,6 +76,11 @@ export function SongsWorkspace({
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [copiedField, setCopiedField] = useState<'styles' | 'lyrics' | null>(null);
+  const [revisions, setRevisions] = useState<SongRevision[]>([]);
+  const [revisionsLoading, setRevisionsLoading] = useState(false);
+  const [revisionsError, setRevisionsError] = useState('');
+  const [revisionsRetryToken, setRevisionsRetryToken] = useState(0);
+  const [revisionsOpen, setRevisionsOpen] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
     null
   );
@@ -125,6 +139,35 @@ export function SongsWorkspace({
     const timer = window.setTimeout(() => setFeedback(null), 3200);
     return () => window.clearTimeout(timer);
   }, [feedback]);
+
+  useEffect(() => {
+    if (!user || isCreating || !selectedSong) {
+      setRevisions([]);
+      setRevisionsLoading(false);
+      setRevisionsError('');
+      setRevisionsOpen(false);
+      return;
+    }
+
+    setRevisionsLoading(true);
+    setRevisionsError('');
+
+    const unsubscribe = subscribeToSongRevisions(
+      selectedSong.id,
+      user.uid,
+      (items) => {
+        setRevisions(items);
+        setRevisionsLoading(false);
+        setRevisionsError('');
+      },
+      (err) => {
+        setRevisionsError(err.message);
+        setRevisionsLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [isCreating, revisionsRetryToken, selectedSong, user]);
 
   const filteredSongs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -221,12 +264,16 @@ export function SongsWorkspace({
     try {
       if (isCreating || !selectedSong) {
         const newId = await createSong(user.uid, draft);
+        await createSongRevision(newId, user.uid, draft, 1);
         setIsCreating(false);
         onSelectSongId(newId);
-        setFeedback({ type: 'success', message: 'Song created in Firestore.' });
+        setFeedback({ type: 'success', message: 'Song created (revision v1 saved).' });
       } else {
         await updateSong(selectedSong.id, draft);
-        setFeedback({ type: 'success', message: 'Song saved.' });
+        const nextVersion =
+          revisions.reduce((max, item) => Math.max(max, item.versionNumber), 0) + 1;
+        await createSongRevision(selectedSong.id, user.uid, draft, nextVersion);
+        setFeedback({ type: 'success', message: `Song saved (revision v${nextVersion}).` });
       }
     } catch (err) {
       setFeedback({
@@ -239,11 +286,11 @@ export function SongsWorkspace({
   };
 
   const handleDelete = async () => {
-    if (!selectedSong) return;
+    if (!selectedSong || !user) return;
     setDeleting(true);
     try {
       const deletedId = selectedSong.id;
-      await deleteSong(deletedId);
+      await deleteSong(deletedId, user.uid);
       setConfirmDelete(false);
       const remaining = songs.filter((s) => s.id !== deletedId);
       onSelectSongId(remaining[0]?.id ?? null);
@@ -260,6 +307,29 @@ export function SongsWorkspace({
     } finally {
       setDeleting(false);
     }
+  };
+
+  const handleRestoreRevision = (revision: SongRevision) => {
+    setDraft({
+      title: revision.title,
+      description: revision.description,
+      image: revision.image,
+      lyrics: revision.lyrics,
+      styles: revision.styles,
+      artistId: revision.artistId,
+      albumId: revision.albumId,
+    });
+    setImagePreviewError(false);
+    setRevisionsOpen(false);
+    setFeedback({
+      type: 'success',
+      message: `Loaded revision v${revision.versionNumber} into editor. Click Save Changes to keep it.`,
+    });
+  };
+
+  const handleDeleteRevision = async (revisionId: string) => {
+    if (!selectedSong) return;
+    await deleteSongRevision(selectedSong.id, revisionId);
   };
 
   useEffect(() => {
@@ -524,6 +594,17 @@ export function SongsWorkspace({
                 </span>
               )}
             </div>
+
+            {!isCreating && selectedSong && (
+              <button
+                type="button"
+                onClick={() => setRevisionsOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              >
+                <History className="h-3.5 w-3.5 text-indigo-500" />
+                <span>Revisions ({revisions.length})</span>
+              </button>
+            )}
           </div>
 
           {/* Feedback */}
@@ -773,6 +854,21 @@ export function SongsWorkspace({
           />
         </form>
       </section>
+
+      <SongRevisionsModal
+        open={revisionsOpen}
+        onClose={() => setRevisionsOpen(false)}
+        songTitle={draft.title || selectedSong?.title || ''}
+        currentDraft={draft}
+        revisions={revisions}
+        loading={revisionsLoading}
+        error={revisionsError}
+        onRetry={() => setRevisionsRetryToken((n) => n + 1)}
+        onRestoreRevision={handleRestoreRevision}
+        onDeleteRevision={handleDeleteRevision}
+        artistsById={artistsById}
+        albumsById={albumsById}
+      />
     </div>
   );
 }

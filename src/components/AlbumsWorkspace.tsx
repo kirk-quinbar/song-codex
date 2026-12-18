@@ -47,6 +47,7 @@ export function AlbumsWorkspace({
   const { user } = useAuth();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [artistFilter, setArtistFilter] = useState<string>('all');
   const [isCreating, setIsCreating] = useState(false);
   const [mobileShowEditor, setMobileShowEditor] = useState(false);
 
@@ -105,8 +106,17 @@ export function AlbumsWorkspace({
 
   const filteredAlbums = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return albums;
     return albums.filter((album) => {
+      if (artistFilter === 'unassigned' && album.artistId) return false;
+      if (
+        artistFilter !== 'all' &&
+        artistFilter !== 'unassigned' &&
+        album.artistId !== artistFilter
+      ) {
+        return false;
+      }
+
+      if (!q) return true;
       const artistName = artistsById.get(album.artistId)?.artistName ?? '';
       return (
         album.title.toLowerCase().includes(q) ||
@@ -114,7 +124,14 @@ export function AlbumsWorkspace({
         artistName.toLowerCase().includes(q)
       );
     });
-  }, [albums, artistsById, searchQuery]);
+  }, [albums, artistFilter, artistsById, searchQuery]);
+
+  const hasActiveFilters = Boolean(searchQuery.trim()) || artistFilter !== 'all';
+
+  const clearFilters = () => {
+    setSearchQuery('');
+    setArtistFilter('all');
+  };
 
   const isDirty = useMemo(() => {
     if (isCreating || !selectedAlbum) {
@@ -258,6 +275,36 @@ export function AlbumsWorkspace({
               className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
             />
           </div>
+
+          <select
+            aria-label="Filter albums by artist"
+            value={artistFilter}
+            onChange={(e) => setArtistFilter(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:focus:bg-slate-900"
+          >
+            <option value="all">All Artists</option>
+            <option value="unassigned">No Artist</option>
+            {artists.map((artist) => (
+              <option key={artist.id} value={artist.id}>
+                {artist.artistName}
+              </option>
+            ))}
+          </select>
+
+          {hasActiveFilters && (
+            <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+              <span>
+                Showing {filteredAlbums.length} of {albums.length}
+              </span>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+              >
+                Clear filters
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="flex-1 space-y-2 overflow-y-auto p-3">
@@ -287,7 +334,7 @@ export function AlbumsWorkspace({
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {albums.length === 0
                   ? 'Use the editor on the right to create your first album.'
-                  : 'Try a different search term.'}
+                  : 'Try adjusting your search or artist filter.'}
               </p>
             </div>
           ) : (

@@ -18,13 +18,10 @@ function getInitialTheme(): ThemeMode {
     if (saved === 'light' || saved === 'dark') {
       return saved;
     }
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
   } catch {
     // Ignore storage access errors
   }
-  return 'light';
+  return 'dark';
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

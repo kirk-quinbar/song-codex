@@ -36,6 +36,17 @@ service cloud.firestore {
     //   - createdAt: timestamp (required, immutable, must equal request.time on create)
     //   - updatedAt: timestamp (required, must equal request.time on create and update)
     //
+    // Subcollection: songs/{songId}/revisions
+    // Document ID: {revisionId} (auto-generated ID)
+    // Access: Strictly private to the authenticated owner; immutable snapshots.
+    // Fields:
+    //   - songId: string (required, 1..128 chars, must equal parent songId)
+    //   - userId: string (required, 1..128 chars, must equal request.auth.uid)
+    //   - versionNumber: int (required, 1..100000)
+    //   - note: string (required, 0..200 chars)
+    //   - title, description, image, lyrics, styles, artistId, albumId (same bounds as songs)
+    //   - createdAt: timestamp (required, must equal request.time on create)
+    //
     // Collection: artists
     // Document ID: {artistId} (auto-generated or client-supplied ID)
     // Access: Strictly private to the authenticated owner (userId == request.auth.uid).
@@ -203,6 +214,44 @@ service cloud.firestore {
         data.updatedAt == request.time;
     }
 
+    function songRevisionFields() {
+      return [
+        'songId',
+        'userId',
+        'versionNumber',
+        'note',
+        'title',
+        'description',
+        'image',
+        'lyrics',
+        'styles',
+        'artistId',
+        'albumId',
+        'createdAt'
+      ];
+    }
+
+    function isValidSongRevision(data, songId) {
+      return hasRequiredFields(songRevisionFields()) &&
+        hasOnlyAllowedFields(songRevisionFields()) &&
+        validStringLength(data, 'songId', 1, 128) &&
+        data.songId == songId &&
+        validStringLength(data, 'userId', 1, 128) &&
+        data.versionNumber is int &&
+        data.versionNumber >= 1 &&
+        data.versionNumber <= 100000 &&
+        validStringLength(data, 'note', 0, 200) &&
+        validStringLength(data, 'title', 1, 200) &&
+        validStringLength(data, 'description', 0, 10000) &&
+        isValidImageString(data.image) &&
+        validStringLength(data, 'lyrics', 0, 50000) &&
+        validStringLength(data, 'styles', 0, 10000) &&
+        validStringLength(data, 'artistId', 0, 128) &&
+        validStringLength(data, 'albumId', 0, 128) &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time;
+    }
+
     // ===============================================================
     // Domain Validators — Artists
     // ===============================================================
@@ -368,6 +417,21 @@ service cloud.firestore {
         isValidSong(request.resource.data);
 
       allow delete: if isDocOwner();
+
+      match /revisions/{revisionId} {
+        allow read: if isDocOwner();
+
+        allow create: if isAuthenticated() &&
+          uidUnchanged() &&
+          isOwner(request.resource.data.userId) &&
+          exists(/databases/$(database)/documents/songs/$(songId)) &&
+          get(/databases/$(database)/documents/songs/$(songId)).data.userId == request.auth.uid &&
+          isValidSongRevision(request.resource.data, songId);
+
+        allow update: if false;
+
+        allow delete: if isDocOwner();
+      }
     }
 
     match /artists/{artistId} {

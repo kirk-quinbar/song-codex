@@ -5,6 +5,7 @@ import {
   saveLocalFirebaseConfig,
   type FirebaseConfigValues,
 } from '../lib/firebase';
+import { SiteFooter } from './SiteFooter';
 import { ThemeToggle } from './ThemeToggle';
 
 function tryParseConfigSnippet(raw: string): Partial<FirebaseConfigValues> | null {
@@ -61,7 +62,8 @@ export function FirebaseSetupCard() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10 dark:bg-slate-950">
+    <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
+      <div className="relative flex flex-1 items-center justify-center px-4 py-10">
       <div className="absolute right-5 top-5">
         <ThemeToggle />
       </div>
@@ -205,6 +207,9 @@ export function FirebaseSetupCard() {
           </div>
         </form>
       </div>
+      </div>
+
+      <SiteFooter />
     </div>
   );
 }
