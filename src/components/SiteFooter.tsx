@@ -20,7 +20,7 @@ export function SiteFooter({ containerClassName = 'w-full px-5 sm:px-6' }: SiteF
         {/* Right-aligned Follow Us & Support Email */}
         <div className="flex flex-wrap items-center gap-4 sm:gap-5">
           <a
-            href="https://www.facebook.com/profile.php?id=61597409865509"
+            href="https://www.facebook.com/songcodex"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Follow us on Facebook"

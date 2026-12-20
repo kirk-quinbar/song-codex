@@ -1,6 +1,7 @@
-import { Disc3, Home, Lightbulb, ListMusic, LogOut, Mail, Music, Settings, Users, X } from 'lucide-react';
+import { Disc3, Home, Lightbulb, ListMusic, LogOut, Mail, Settings, Users, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { BetaBadge, BetaTag } from './BetaBadge';
+import { SongCodexIcon } from './SongCodexIcon';
 import { ThemeToggle } from './ThemeToggle';
 
 export type NavPage =
@@ -123,8 +124,8 @@ export function Sidebar({
           {(() => {
             const brandContent = (
               <>
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
-                  <Music className="h-4.5 w-4.5" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-indigo-800 text-white shadow-xs">
+                  <SongCodexIcon className="h-6 w-6" />
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">

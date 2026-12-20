@@ -5,12 +5,12 @@ import {
   Lightbulb,
   ListMusic,
   Moon,
-  Music,
   ShieldCheck,
   Sparkles,
   Users,
 } from 'lucide-react';
 import type { NavPage } from './Sidebar';
+import { SongCodexIcon } from './SongCodexIcon';
 
 interface HomeViewProps {
   activeIdeaCount: number;
@@ -119,7 +119,7 @@ export function HomeView({
 
           <div className="relative max-w-2xl space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-medium backdrop-blur-sm">
-              <Music className="h-3.5 w-3.5 text-amber-300" />
+              <SongCodexIcon className="h-4.5 w-4.5 text-white" />
               SongCodex — Songwriting Studio
             </div>
 

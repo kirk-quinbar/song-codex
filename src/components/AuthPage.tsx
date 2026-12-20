@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Lock,
   Mail,
-  Music,
   Sparkles,
   User,
 } from 'lucide-react';
@@ -14,6 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import { formatFirebaseAuthError } from '../utils/authErrors';
 import { BetaBadge, BetaTag } from './BetaBadge';
 import { SiteFooter } from './SiteFooter';
+import { SongCodexIcon } from './SongCodexIcon';
 import { ThemeToggle } from './ThemeToggle';
 
 type AuthMode = 'signin' | 'signup' | 'reset';
@@ -99,8 +99,8 @@ export function AuthPage({ onBackToLanding }: AuthPageProps) {
           {(() => {
             const leftBrand = (
               <>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm">
-                  <Music className="h-5 w-5 text-amber-300" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur-sm">
+                  <SongCodexIcon className="h-7 w-7" />
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-lg font-semibold tracking-tight">SongCodex</span>
@@ -147,8 +147,8 @@ export function AuthPage({ onBackToLanding }: AuthPageProps) {
       <div className="flex w-full items-center justify-center px-4 py-12 lg:w-1/2">
         <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-xl shadow-slate-200/60 sm:p-9 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
           <div className="mb-6 flex items-center gap-2.5 lg:hidden">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
-              <Music className="h-4 w-4" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-indigo-800 text-white">
+              <SongCodexIcon className="h-6 w-6" />
             </div>
             <span className="text-base font-semibold text-slate-900 dark:text-white">SongCodex</span>
             <BetaTag />
