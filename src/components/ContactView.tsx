@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { AlertCircle, Check, Mail, RotateCcw, Send } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { submitContactMessage, type ContactCategory } from '../services/contactService';
+import { M3Button, M3OutlinedField } from './m3/M3Controls';
 
 const CATEGORY_OPTIONS: { value: ContactCategory; label: string }[] = [
   { value: 'general', label: 'General Question' },
@@ -71,41 +72,35 @@ export function ContactView() {
   };
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto bg-slate-50/70 dark:bg-slate-950">
-      <header className="border-b border-slate-200 bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+    <div className="flex h-full flex-col overflow-y-auto bg-[var(--md-sys-color-surface)]">
+      <header className="border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-6 py-4">
+        <h1 className="text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
           Contact Us
         </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
           Questions, feedback, or feature ideas for SongCodex? Send us a message anytime.
         </p>
       </header>
 
       <div className="mx-auto w-full max-w-3xl space-y-6 p-6">
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <div className="mb-5 flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
-              <Mail className="h-4.5 w-4.5" />
+        <section className="rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-6">
+          <div className="mb-6 flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
+              <Mail className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">
                 Send a Message
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 Submissions are saved directly to your workspace support log in Cloud Firestore.
               </p>
             </div>
           </div>
 
-          <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+          <form onSubmit={(e) => void handleSubmit(e)} className="space-y-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="contact-name"
-                  className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400"
-                >
-                  Your Name
-                </label>
+              <M3OutlinedField label="Your Name" htmlFor="contact-name">
                 <input
                   id="contact-name"
                   type="text"
@@ -113,17 +108,11 @@ export function ContactView() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Alex Morgan"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
+                  className="w-full bg-transparent px-3.5 py-2.5 text-sm text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)]/60 outline-none"
                 />
-              </div>
+              </M3OutlinedField>
 
-              <div>
-                <label
-                  htmlFor="contact-email"
-                  className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400"
-                >
-                  Email Address *
-                </label>
+              <M3OutlinedField label="Email Address *" htmlFor="contact-email">
                 <input
                   id="contact-email"
                   type="email"
@@ -132,24 +121,18 @@ export function ContactView() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
+                  className="w-full bg-transparent px-3.5 py-2.5 text-sm text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)]/60 outline-none"
                 />
-              </div>
+              </M3OutlinedField>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="contact-category"
-                  className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400"
-                >
-                  Topic
-                </label>
+              <M3OutlinedField label="Topic" htmlFor="contact-category">
                 <select
                   id="contact-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value as ContactCategory)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
+                  className="w-full rounded-xl bg-[var(--md-sys-color-surface-container-low)] px-3.5 py-2.5 text-sm text-[var(--md-sys-color-on-surface)] outline-none"
                 >
                   {CATEGORY_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -157,15 +140,9 @@ export function ContactView() {
                     </option>
                   ))}
                 </select>
-              </div>
+              </M3OutlinedField>
 
-              <div>
-                <label
-                  htmlFor="contact-subject"
-                  className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400"
-                >
-                  Subject *
-                </label>
+              <M3OutlinedField label="Subject *" htmlFor="contact-subject">
                 <input
                   id="contact-subject"
                   type="text"
@@ -174,23 +151,16 @@ export function ContactView() {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="How can we help?"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
+                  className="w-full bg-transparent px-3.5 py-2.5 text-sm text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)]/60 outline-none"
                 />
-              </div>
+              </M3OutlinedField>
             </div>
 
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <label
-                  htmlFor="contact-message"
-                  className="block text-xs font-medium text-slate-600 dark:text-slate-400"
-                >
-                  Message *
-                </label>
-                <span className="text-[11px] text-slate-400 dark:text-slate-500">
-                  {message.length.toLocaleString()} / 5,000 chars
-                </span>
-              </div>
+            <M3OutlinedField
+              label="Message *"
+              htmlFor="contact-message"
+              supportingText={`${message.length.toLocaleString()} / 5,000 chars`}
+            >
               <textarea
                 id="contact-message"
                 required
@@ -199,16 +169,16 @@ export function ContactView() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Share details about your question, idea, or issue..."
-                className="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-900 outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
+                className="w-full resize-y bg-transparent p-3.5 text-sm leading-relaxed text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)]/60 outline-none"
               />
-            </div>
+            </M3OutlinedField>
 
             {feedback && (
               <div
-                className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+                className={`flex items-center gap-2 rounded-2xl px-4 py-3 text-xs font-medium ${
                   feedback.type === 'success'
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
-                    : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300'
+                    ? 'bg-[var(--md-sys-color-success-container)] text-[var(--md-sys-color-on-success-container)]'
+                    : 'bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]'
                 }`}
               >
                 {feedback.type === 'success' ? (
@@ -222,23 +192,15 @@ export function ContactView() {
 
             <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
               {sent && (
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                >
+                <M3Button variant="outlined" size="md" onClick={handleReset}>
                   <RotateCcw className="h-3.5 w-3.5" />
                   Reset
-                </button>
+                </M3Button>
               )}
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500 disabled:opacity-60"
-              >
+              <M3Button type="submit" variant="filled" size="md" disabled={submitting}>
                 <Send className="h-3.5 w-3.5" />
                 {submitting ? 'Sending...' : 'Send Message'}
-              </button>
+              </M3Button>
             </div>
           </form>
         </section>

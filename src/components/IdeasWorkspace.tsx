@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   Check,
   Plus,
-  Search,
   Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -20,6 +19,7 @@ import type { Idea, IdeaInput } from '../types/idea';
 import { formatTimestamp } from '../utils/date';
 import { EditorFooterBar } from './EditorFooterBar';
 import { FirestoreErrorCard } from './FirestoreErrorCard';
+import { M3Button, M3OutlinedField, M3SearchBar, M3SegmentedButton } from './m3/M3Controls';
 
 interface IdeasWorkspaceProps {
   ideas: Idea[];
@@ -259,76 +259,46 @@ export function IdeasWorkspace({
     <div className="flex h-full min-h-0 flex-col lg:flex-row">
       {/* Ideas List Column */}
       <section
-        className={`flex w-full shrink-0 flex-col border-b border-slate-200 bg-white lg:w-88 lg:border-b-0 lg:border-r xl:w-96 dark:border-slate-800 dark:bg-slate-900/70 ${
+        className={`flex w-full shrink-0 flex-col border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] lg:w-88 lg:border-b-0 lg:border-r xl:w-96 ${
           mobileShowEditor ? 'hidden lg:flex' : 'flex flex-1 lg:flex-none'
         }`}
       >
-        <div className="space-y-3 border-b border-slate-200 p-4 dark:border-slate-800">
+        <div className="space-y-3 border-b border-[var(--md-sys-color-outline-variant)] p-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+              <h1 className="text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
                 Ideas
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 {activeIdeas.length} active
                 {archivedIdeas.length > 0 ? ` • ${archivedIdeas.length} archived` : ''}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={startNewIdea}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500"
-            >
+            <M3Button variant="filled" size="sm" onClick={startNewIdea}>
               <Plus className="h-4 w-4" />
               New Idea
-            </button>
+            </M3Button>
           </div>
 
-          {/* Active / Archived View Switcher */}
-          <div
-            role="tablist"
-            aria-label="Ideas view filter"
-            className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-950"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === 'active'}
-              onClick={() => handleSwitchViewMode('active')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                viewMode === 'active'
-                  ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-800 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-              }`}
-            >
-              Active ({activeIdeas.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === 'archived'}
-              onClick={() => handleSwitchViewMode('archived')}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                viewMode === 'archived'
-                  ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-800 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-              }`}
-            >
-              <Archive className="h-3.5 w-3.5" />
-              Archived ({archivedIdeas.length})
-            </button>
-          </div>
+          <M3SegmentedButton
+            ariaLabel="Ideas view filter"
+            value={viewMode}
+            onChange={handleSwitchViewMode}
+            options={[
+              { value: 'active', label: `Active (${activeIdeas.length})` },
+              {
+                value: 'archived',
+                label: `Archived (${archivedIdeas.length})`,
+                icon: <Archive className="h-3.5 w-3.5" />,
+              },
+            ]}
+          />
 
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={viewMode === 'active' ? 'Search active ideas...' : 'Search archived ideas...'}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
-            />
-          </div>
+          <M3SearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder={viewMode === 'active' ? 'Search active ideas...' : 'Search archived ideas...'}
+          />
         </div>
 
         {/* List Body */}
@@ -346,25 +316,25 @@ export function IdeasWorkspace({
               {[1, 2, 3].map((n) => (
                 <div
                   key={n}
-                  className="h-20 animate-pulse rounded-xl border border-slate-200 bg-slate-100/70 dark:border-slate-800 dark:bg-slate-800/40"
+                  className="h-20 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container-low)]"
                 />
               ))}
             </div>
           ) : filteredIdeas.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 px-4 py-10 text-center dark:border-slate-800">
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-4 py-10 text-center">
               {viewMode === 'archived' ? (
-                <Archive className="mb-2.5 h-7 w-7 text-slate-400" />
+                <Archive className="mb-2.5 h-7 w-7 text-[var(--md-sys-color-on-surface-variant)]" />
               ) : (
-                <Sparkles className="mb-2.5 h-7 w-7 text-indigo-500" />
+                <Sparkles className="mb-2.5 h-7 w-7 text-[var(--md-sys-color-primary)]" />
               )}
-              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+              <p className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
                 {visiblePool.length === 0
                   ? viewMode === 'archived'
                     ? 'No archived ideas'
                     : 'No active ideas yet'
                   : 'No matching ideas'}
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 {visiblePool.length === 0
                   ? viewMode === 'archived'
                     ? 'Ideas you archive will appear here and can be restored anytime.'
@@ -388,34 +358,34 @@ export function IdeasWorkspace({
                       handleSelectFromList(idea.id);
                     }
                   }}
-                  className={`cursor-pointer rounded-xl border p-3.5 transition ${
+                  className={`cursor-pointer rounded-2xl border p-3.5 transition ${
                     active
-                      ? 'border-indigo-500 bg-indigo-50/70 shadow-xs dark:border-indigo-500/80 dark:bg-indigo-950/35'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/80 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800/50'
+                      ? 'border-transparent bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]'
+                      : 'border-[var(--md-sys-color-outline-variant)]/50 bg-[var(--md-sys-color-surface-container-low)] hover:bg-[var(--md-sys-color-surface-container)]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="line-clamp-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <h3 className="line-clamp-1 text-sm font-medium text-[var(--md-sys-color-on-surface)]">
                       {idea.title}
                     </h3>
-                    <span className="shrink-0 text-[11px] text-slate-400 dark:text-slate-500">
+                    <span className="shrink-0 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
                       {formatTimestamp(idea.updatedAt)}
                     </span>
                   </div>
 
                   {idea.details ? (
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
                       {idea.details}
                     </p>
                   ) : (
-                    <p className="mt-1.5 text-xs italic text-slate-400 dark:text-slate-500">
+                    <p className="mt-1.5 text-xs italic text-[var(--md-sys-color-on-surface-variant)]/70">
                       No details added
                     </p>
                   )}
 
                   {idea.archived && (
-                    <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2 dark:border-slate-800">
-                      <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                    <div className="mt-2.5 flex items-center justify-between border-t border-[var(--md-sys-color-outline-variant)]/50 pt-2">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-surface-container-high)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
                         <Archive className="h-3 w-3" />
                         Archived
                       </span>
@@ -426,7 +396,7 @@ export function IdeasWorkspace({
                           e.stopPropagation();
                           void handleToggleArchive(idea);
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950/80"
+                        className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-success-container)] px-3 py-1 text-[11px] font-medium text-[var(--md-sys-color-on-success-container)] transition hover:opacity-90"
                       >
                         <ArchiveRestore className="h-3 w-3" />
                         Restore
@@ -442,7 +412,7 @@ export function IdeasWorkspace({
 
       {/* Main Ideas Editor Panel */}
       <section
-        className={`flex min-w-0 flex-1 flex-col bg-slate-50/70 dark:bg-slate-950 ${
+        className={`flex min-w-0 flex-1 flex-col bg-[var(--md-sys-color-surface)] ${
           mobileShowEditor || (viewMode === 'active' && activeIdeas.length === 0)
             ? 'flex'
             : 'hidden lg:flex'
@@ -450,48 +420,50 @@ export function IdeasWorkspace({
       >
         {!showEditorForm ? (
           <div className="flex h-full flex-col items-center justify-center p-8 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-200/70 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]">
               <Archive className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="mt-4 text-base font-bold text-[var(--md-sys-color-on-surface)]">
               No archived ideas selected
             </h2>
-            <p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            <p className="mt-1 max-w-sm text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
               Archive an idea from your active list to store it out of the way, or switch back to
               Active ideas.
             </p>
-            <button
-              type="button"
+            <M3Button
+              variant="filled"
+              size="sm"
               onClick={() => handleSwitchViewMode('active')}
-              className="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500"
+              className="mt-4"
             >
               View Active Ideas
-            </button>
+            </M3Button>
           </div>
         ) : (
           <form onSubmit={(e) => void handleSave(e)} className="flex h-full flex-col">
-            {/* Editor Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6 dark:border-slate-800 dark:bg-slate-900">
+            {/* Material 3 Editor Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 sm:px-6">
               <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
+                <M3Button
+                  variant="outlined"
+                  size="xs"
                   onClick={() => setMobileShowEditor(false)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 lg:hidden dark:border-slate-700 dark:text-slate-300"
+                  className="lg:hidden"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   List
-                </button>
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                </M3Button>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-surface-container-high)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-surface)]">
                   {isCreating || !selectedIdea ? 'New Idea' : 'Editing Idea'}
                 </span>
                 {selectedIdea?.archived && !isCreating && (
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--md-sys-color-warning-container)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-warning-container)]">
                     <Archive className="h-3.5 w-3.5" />
                     Archived
                   </span>
                 )}
                 {isDirty && (
-                  <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                  <span className="text-xs font-medium text-[var(--md-sys-color-warning)]">
                     • Unsaved changes
                   </span>
                 )}
@@ -501,10 +473,10 @@ export function IdeasWorkspace({
             {/* Feedback Banner */}
             {feedback && (
               <div
-                className={`mx-4 mt-3 flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium sm:mx-6 ${
+                className={`mx-4 mt-3 flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-medium sm:mx-6 ${
                   feedback.type === 'success'
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
-                    : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300'
+                    ? 'bg-[var(--md-sys-color-success-container)] text-[var(--md-sys-color-on-success-container)]'
+                    : 'bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]'
                 }`}
               >
                 {feedback.type === 'success' ? (
@@ -518,15 +490,8 @@ export function IdeasWorkspace({
 
             {/* Editor Fields — Title & Details only */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-              <div className="mx-auto max-w-4xl space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7 dark:border-slate-800 dark:bg-slate-900">
-                {/* Title */}
-                <div>
-                  <label
-                    htmlFor="idea-title"
-                    className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500"
-                  >
-                    Title
-                  </label>
+              <div className="mx-auto max-w-4xl space-y-6 rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
+                <M3OutlinedField label="Title" htmlFor="idea-title">
                   <input
                     id="idea-title"
                     type="text"
@@ -535,23 +500,15 @@ export function IdeasWorkspace({
                     value={draft.title}
                     onChange={(e) => setDraft((prev) => ({ ...prev, title: e.target.value }))}
                     placeholder="Enter a title for your idea..."
-                    className="w-full border-0 border-b border-slate-200 bg-transparent pb-2 text-2xl font-bold tracking-tight text-slate-900 placeholder-slate-300 outline-none transition focus:border-indigo-500 dark:border-slate-800 dark:text-white dark:placeholder-slate-600"
+                    className="w-full bg-transparent px-4 py-3 text-lg font-medium tracking-tight text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)]/60 outline-none"
                   />
-                </div>
+                </M3OutlinedField>
 
-                {/* Details */}
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <label
-                      htmlFor="idea-details"
-                      className="block text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500"
-                    >
-                      Details
-                    </label>
-                    <span className="text-[11px] text-slate-400 dark:text-slate-500">
-                      {draft.details.length.toLocaleString()} / 20,000 chars
-                    </span>
-                  </div>
+                <M3OutlinedField
+                  label="Details"
+                  htmlFor="idea-details"
+                  supportingText={`${draft.details.length.toLocaleString()} / 20,000 chars`}
+                >
                   <textarea
                     id="idea-details"
                     rows={16}
@@ -559,13 +516,13 @@ export function IdeasWorkspace({
                     value={draft.details}
                     onChange={(e) => setDraft((prev) => ({ ...prev, details: e.target.value }))}
                     placeholder="Write lyrics, hooks, chord progressions, melodies, or notes..."
-                    className="w-full resize-y rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm leading-relaxed text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
+                    className="w-full resize-y bg-transparent p-4 text-sm leading-relaxed text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)]/60 outline-none"
                   />
-                </div>
+                </M3OutlinedField>
 
                 {/* Footer metadata */}
                 {selectedIdea && !isCreating && (
-                  <div className="flex justify-end border-t border-slate-100 pt-3 text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
+                  <div className="flex justify-end border-t border-[var(--md-sys-color-outline-variant)]/60 pt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">
                     <span>
                       Created {formatTimestamp(selectedIdea.createdAt)} • Updated{' '}
                       {formatTimestamp(selectedIdea.updatedAt)}

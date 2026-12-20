@@ -8,7 +8,6 @@ import {
   History,
   ListMusic,
   Plus,
-  Search,
   Sparkles,
   Users,
 } from 'lucide-react';
@@ -29,6 +28,7 @@ import { isValidImageInput } from '../utils/imageUpload';
 import { EditorFooterBar } from './EditorFooterBar';
 import { FirestoreErrorCard } from './FirestoreErrorCard';
 import { ImageField } from './ImageField';
+import { M3Button, M3OutlinedField, M3SearchBar } from './m3/M3Controls';
 import { SongRevisionsModal } from './SongRevisionsModal';
 
 interface SongsWorkspaceProps {
@@ -359,17 +359,17 @@ export function SongsWorkspace({
   const renderCopyButton = (field: 'styles' | 'lyrics', text: string, label: string) => {
     const isCopied = copiedField === field;
     return (
-      <button
-        type="button"
+      <M3Button
+        variant="tonal"
+        size="xs"
         disabled={!text}
         onClick={() => void handleCopyField(field, text)}
         title={`Copy ${label.toLowerCase()} to clipboard`}
         aria-label={`Copy ${label.toLowerCase()} to clipboard`}
-        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
       >
         {isCopied ? (
           <>
-            <Check className="h-3 w-3 text-emerald-500" />
+            <Check className="h-3 w-3 text-[var(--md-sys-color-success)]" />
             <span>Copied</span>
           </>
         ) : (
@@ -378,7 +378,7 @@ export function SongsWorkspace({
             <span>Copy</span>
           </>
         )}
-      </button>
+      </M3Button>
     );
   };
 
@@ -389,47 +389,38 @@ export function SongsWorkspace({
     <div className="flex h-full min-h-0 flex-col lg:flex-row">
       {/* Songs List Column */}
       <section
-        className={`flex w-full shrink-0 flex-col border-b border-slate-200 bg-white lg:w-88 lg:border-b-0 lg:border-r xl:w-96 dark:border-slate-800 dark:bg-slate-900/70 ${
+        className={`flex w-full shrink-0 flex-col border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] lg:w-88 lg:border-b-0 lg:border-r xl:w-96 ${
           mobileShowEditor ? 'hidden lg:flex' : 'flex flex-1 lg:flex-none'
         }`}
       >
-        <div className="space-y-3 border-b border-slate-200 p-4 dark:border-slate-800">
+        <div className="space-y-3 border-b border-[var(--md-sys-color-outline-variant)] p-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+              <h1 className="text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
                 Songs
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 {songs.length} {songs.length === 1 ? 'song' : 'songs'} saved
               </p>
             </div>
-            <button
-              type="button"
-              onClick={startNewSong}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500"
-            >
+            <M3Button variant="filled" size="sm" onClick={startNewSong}>
               <Plus className="h-4 w-4" />
               New Song
-            </button>
+            </M3Button>
           </div>
 
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search songs, styles, lyrics..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
-            />
-          </div>
+          <M3SearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Search songs, styles, lyrics..."
+          />
 
           <div className="grid grid-cols-2 gap-2">
             <select
               aria-label="Filter songs by artist"
               value={artistFilter}
               onChange={(e) => setArtistFilter(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:focus:bg-slate-900"
+              className="w-full rounded-lg border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container)] px-2.5 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface)] outline-none transition focus:border-[var(--md-sys-color-primary)]"
             >
               <option value="all">All Artists</option>
               <option value="unassigned">No Artist</option>
@@ -444,7 +435,7 @@ export function SongsWorkspace({
               aria-label="Filter songs by album"
               value={albumFilter}
               onChange={(e) => setAlbumFilter(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:focus:bg-slate-900"
+              className="w-full rounded-lg border border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container)] px-2.5 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface)] outline-none transition focus:border-[var(--md-sys-color-primary)]"
             >
               <option value="all">All Albums</option>
               <option value="unassigned">No Album</option>
@@ -457,14 +448,14 @@ export function SongsWorkspace({
           </div>
 
           {hasActiveFilters && (
-            <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="flex items-center justify-between text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
               <span>
                 Showing {filteredSongs.length} of {songs.length}
               </span>
               <button
                 type="button"
                 onClick={clearFilters}
-                className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                className="font-medium text-[var(--md-sys-color-primary)] hover:underline"
               >
                 Clear filters
               </button>
@@ -486,17 +477,17 @@ export function SongsWorkspace({
               {[1, 2, 3].map((n) => (
                 <div
                   key={n}
-                  className="h-20 animate-pulse rounded-xl border border-slate-200 bg-slate-100/70 dark:border-slate-800 dark:bg-slate-800/40"
+                  className="h-20 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container-low)]"
                 />
               ))}
             </div>
           ) : filteredSongs.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 px-4 py-10 text-center dark:border-slate-800">
-              <ListMusic className="mb-2.5 h-7 w-7 text-indigo-500" />
-              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-4 py-10 text-center">
+              <ListMusic className="mb-2.5 h-7 w-7 text-[var(--md-sys-color-primary)]" />
+              <p className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
                 {songs.length === 0 ? 'No songs yet' : 'No matching songs'}
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 {songs.length === 0
                   ? 'Use the editor on the right to add your first song.'
                   : 'Try adjusting your search or artist/album filters.'}
@@ -507,6 +498,7 @@ export function SongsWorkspace({
               const active = !isCreating && selectedSongId === song.id;
               const linkedArtist = song.artistId ? artistsById.get(song.artistId) : undefined;
               const linkedAlbum = song.albumId ? albumsById.get(song.albumId) : undefined;
+              const displayImage = song.image.trim() || linkedArtist?.artistImage || '';
               const subtitleParts = [
                 linkedArtist?.artistName,
                 linkedAlbum?.title,
@@ -524,38 +516,38 @@ export function SongsWorkspace({
                       handleSelectFromList(song.id);
                     }
                   }}
-                  className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${
+                  className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 transition ${
                     active
-                      ? 'border-indigo-500 bg-indigo-50/70 shadow-xs dark:border-indigo-500/80 dark:bg-indigo-950/35'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/80 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800/50'
+                      ? 'border-transparent bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]'
+                      : 'border-[var(--md-sys-color-outline-variant)]/50 bg-[var(--md-sys-color-surface-container-low)] hover:bg-[var(--md-sys-color-surface-container)]'
                   }`}
                 >
-                  {song.image ? (
+                  {displayImage ? (
                     <img
-                      src={song.image}
+                      src={displayImage}
                       alt={song.title}
-                      className="h-12 w-12 shrink-0 rounded-xl bg-slate-100 object-cover dark:bg-slate-800"
+                      className="h-12 w-12 shrink-0 rounded-2xl bg-[var(--md-sys-color-surface-container-high)] object-cover"
                     />
                   ) : (
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
                       <ListMusic className="h-5 w-5" />
                     </div>
                   )}
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <h3 className="truncate text-sm font-medium text-[var(--md-sys-color-on-surface)]">
                         {song.title}
                       </h3>
-                      <span className="shrink-0 text-[11px] text-slate-400 dark:text-slate-500">
+                      <span className="shrink-0 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
                         {formatTimestamp(song.updatedAt)}
                       </span>
                     </div>
-                    <p className="mt-0.5 truncate text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                    <p className="mt-0.5 truncate text-xs font-medium text-[var(--md-sys-color-primary)]">
                       {subtitleParts.length > 0 ? subtitleParts.join(' • ') : 'Unassigned'}
                     </p>
                     {song.styles && (
-                      <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
+                      <p className="mt-0.5 truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">
                         {song.styles}
                       </p>
                     )}
@@ -569,51 +561,48 @@ export function SongsWorkspace({
 
       {/* Main Song Editor Panel */}
       <section
-        className={`flex min-w-0 flex-1 flex-col bg-slate-50/70 dark:bg-slate-950 ${
+        className={`flex min-w-0 flex-1 flex-col bg-[var(--md-sys-color-surface)] ${
           mobileShowEditor || songs.length === 0 ? 'flex' : 'hidden lg:flex'
         }`}
       >
         <form onSubmit={(e) => void handleSave(e)} className="flex h-full flex-col">
           {/* Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 sm:px-6">
             <div className="flex items-center gap-2.5">
-              <button
-                type="button"
+              <M3Button
+                variant="outlined"
+                size="xs"
                 onClick={() => setMobileShowEditor(false)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 lg:hidden dark:border-slate-700 dark:text-slate-300"
+                className="lg:hidden"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 List
-              </button>
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              </M3Button>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-surface-container-high)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-surface)]">
                 {isCreating || !selectedSong ? 'New Song' : 'Editing Song'}
               </span>
               {isDirty && (
-                <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                <span className="text-xs font-medium text-[var(--md-sys-color-warning)]">
                   • Unsaved changes
                 </span>
               )}
             </div>
 
             {!isCreating && selectedSong && (
-              <button
-                type="button"
-                onClick={() => setRevisionsOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-              >
-                <History className="h-3.5 w-3.5 text-indigo-500" />
+              <M3Button variant="outlined" size="xs" onClick={() => setRevisionsOpen(true)}>
+                <History className="h-3.5 w-3.5" />
                 <span>Revisions ({revisions.length})</span>
-              </button>
+              </M3Button>
             )}
           </div>
 
           {/* Feedback */}
           {feedback && (
             <div
-              className={`mx-4 mt-3 flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium sm:mx-6 ${
+              className={`mx-4 mt-3 flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-medium sm:mx-6 ${
                 feedback.type === 'success'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
-                  : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300'
+                  ? 'bg-[var(--md-sys-color-success-container)] text-[var(--md-sys-color-on-success-container)]'
+                  : 'bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]'
               }`}
             >
               {feedback.type === 'success' ? (
@@ -627,114 +616,124 @@ export function SongsWorkspace({
 
           {/* Song Form */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-            <div className="mx-auto max-w-4xl space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7 dark:border-slate-800 dark:bg-slate-900">
+            <div className="mx-auto max-w-4xl space-y-6 rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
               {/* Top Row: Cover Preview + Title + Artist/Album Pickers */}
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                <div className="flex shrink-0 flex-col items-center gap-2">
-                  {draft.image && !imagePreviewError ? (
-                    <img
-                      src={draft.image}
-                      alt={draft.title || 'Song artwork preview'}
-                      onError={() => setImagePreviewError(true)}
-                      className="h-28 w-28 rounded-2xl border border-slate-200 object-cover shadow-xs dark:border-slate-700"
-                    />
-                  ) : (
-                    <div className="flex h-28 w-28 items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-500">
-                      <ListMusic className="h-8 w-8" />
-                    </div>
-                  )}
-                </div>
+              {(() => {
+                const effectivePreviewImage =
+                  draft.image.trim() || selectedArtistForDraft?.artistImage || '';
+                const usingArtistFallback =
+                  !draft.image.trim() && Boolean(selectedArtistForDraft?.artistImage);
 
-                <div className="min-w-0 flex-1 space-y-4">
-                  {/* Title */}
-                  <div>
-                    <label
-                      htmlFor="song-title"
-                      className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500"
-                    >
-                      Title
-                    </label>
-                    <input
-                      id="song-title"
-                      type="text"
-                      required
-                      maxLength={200}
-                      value={draft.title}
-                      onChange={(e) => setDraft((prev) => ({ ...prev, title: e.target.value }))}
-                      placeholder="Enter song title..."
-                      className="w-full border-0 border-b border-slate-200 bg-transparent pb-2 text-2xl font-bold tracking-tight text-slate-900 placeholder-slate-300 outline-none transition focus:border-indigo-500 dark:border-slate-800 dark:text-white dark:placeholder-slate-600"
-                    />
+                return (
+                  <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                    <div className="flex shrink-0 flex-col items-center gap-1.5">
+                      {effectivePreviewImage && !imagePreviewError ? (
+                        <img
+                          src={effectivePreviewImage}
+                          alt={draft.title || selectedArtistForDraft?.artistName || 'Song artwork preview'}
+                          onError={() => setImagePreviewError(true)}
+                          className="h-28 w-28 rounded-2xl border border-[var(--md-sys-color-outline-variant)] object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-28 w-28 items-center justify-center rounded-2xl border border-dashed border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)]">
+                          <ListMusic className="h-8 w-8" />
+                        </div>
+                      )}
+                      {usingArtistFallback && !imagePreviewError && (
+                        <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-2 py-0.5 text-[10px] font-medium text-[var(--md-sys-color-on-secondary-container)]">
+                          Artist image
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="min-w-0 flex-1 space-y-4">
+                      <M3OutlinedField label="Title" htmlFor="song-title">
+                        <input
+                          id="song-title"
+                          type="text"
+                          required
+                          maxLength={200}
+                          value={draft.title}
+                          onChange={(e) => setDraft((prev) => ({ ...prev, title: e.target.value }))}
+                          placeholder="Enter song title..."
+                          className="w-full bg-transparent px-4 py-3 text-lg font-medium tracking-tight text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)]/60 outline-none"
+                        />
+                      </M3OutlinedField>
+
+                      {/* Optional Artist & Album Pickers */}
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <M3OutlinedField
+                          label={
+                            <>
+                              <Users className="h-3 w-3" />
+                              Artist (Optional)
+                            </>
+                          }
+                          htmlFor="song-artist"
+                        >
+                          <select
+                            id="song-artist"
+                            value={draft.artistId}
+                            onChange={(e) => {
+                              setImagePreviewError(false);
+                              setDraft((prev) => ({ ...prev, artistId: e.target.value }));
+                            }}
+                            className="w-full rounded-xl bg-[var(--md-sys-color-surface-container-low)] px-3.5 py-2.5 text-sm text-[var(--md-sys-color-on-surface)] outline-none"
+                          >
+                            <option value="">No artist selected</option>
+                            {artists.map((artist) => (
+                              <option key={artist.id} value={artist.id}>
+                                {artist.artistName}
+                              </option>
+                            ))}
+                            {draft.artistId && !selectedArtistForDraft && (
+                              <option value={draft.artistId}>
+                                Unavailable artist ({draft.artistId})
+                              </option>
+                            )}
+                          </select>
+                        </M3OutlinedField>
+
+                        <M3OutlinedField
+                          label={
+                            <>
+                              <Disc3 className="h-3 w-3" />
+                              Album (Optional)
+                            </>
+                          }
+                          htmlFor="song-album"
+                        >
+                          <select
+                            id="song-album"
+                            value={draft.albumId}
+                            onChange={(e) =>
+                              setDraft((prev) => ({ ...prev, albumId: e.target.value }))
+                            }
+                            className="w-full rounded-xl bg-[var(--md-sys-color-surface-container-low)] px-3.5 py-2.5 text-sm text-[var(--md-sys-color-on-surface)] outline-none"
+                          >
+                            <option value="">No album selected</option>
+                            {albums.map((album) => {
+                              const albumArtist = album.artistId
+                                ? artistsById.get(album.artistId)?.artistName
+                                : undefined;
+                              return (
+                                <option key={album.id} value={album.id}>
+                                  {albumArtist ? `${album.title} (${albumArtist})` : album.title}
+                                </option>
+                              );
+                            })}
+                            {draft.albumId && !selectedAlbumForDraft && (
+                              <option value={draft.albumId}>
+                                Unavailable album ({draft.albumId})
+                              </option>
+                            )}
+                          </select>
+                        </M3OutlinedField>
+                      </div>
+                    </div>
                   </div>
-
-                  {/* Optional Artist & Album Pickers */}
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="song-artist"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500"
-                      >
-                        <Users className="h-3.5 w-3.5" />
-                        Artist (Optional)
-                      </label>
-                      <select
-                        id="song-artist"
-                        value={draft.artistId}
-                        onChange={(e) =>
-                          setDraft((prev) => ({ ...prev, artistId: e.target.value }))
-                        }
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
-                      >
-                        <option value="">No artist selected</option>
-                        {artists.map((artist) => (
-                          <option key={artist.id} value={artist.id}>
-                            {artist.artistName}
-                          </option>
-                        ))}
-                        {draft.artistId && !selectedArtistForDraft && (
-                          <option value={draft.artistId}>
-                            Unavailable artist ({draft.artistId})
-                          </option>
-                        )}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="song-album"
-                        className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500"
-                      >
-                        <Disc3 className="h-3.5 w-3.5" />
-                        Album (Optional)
-                      </label>
-                      <select
-                        id="song-album"
-                        value={draft.albumId}
-                        onChange={(e) =>
-                          setDraft((prev) => ({ ...prev, albumId: e.target.value }))
-                        }
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
-                      >
-                        <option value="">No album selected</option>
-                        {albums.map((album) => {
-                          const albumArtist = album.artistId
-                            ? artistsById.get(album.artistId)?.artistName
-                            : undefined;
-                          return (
-                            <option key={album.id} value={album.id}>
-                              {albumArtist ? `${album.title} (${albumArtist})` : album.title}
-                            </option>
-                          );
-                        })}
-                        {draft.albumId && !selectedAlbumForDraft && (
-                          <option value={draft.albumId}>
-                            Unavailable album ({draft.albumId})
-                          </option>
-                        )}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </div>
+                );
+              })()}
 
               {/* Song Image (Optional) */}
               <ImageField
@@ -750,18 +749,11 @@ export function SongsWorkspace({
               />
 
               {/* Description */}
-              <div>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <label
-                    htmlFor="song-description"
-                    className="block text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500"
-                  >
-                    Description
-                  </label>
-                  <span className="text-[11px] text-slate-400 dark:text-slate-500">
-                    {draft.description.length.toLocaleString()} / 10,000 chars
-                  </span>
-                </div>
+              <M3OutlinedField
+                label="Description"
+                htmlFor="song-description"
+                supportingText={`${draft.description.length.toLocaleString()} / 10,000 chars`}
+              >
                 <textarea
                   id="song-description"
                   rows={4}
@@ -771,27 +763,22 @@ export function SongsWorkspace({
                     setDraft((prev) => ({ ...prev, description: e.target.value }))
                   }
                   placeholder="Describe the song's concept, mood, arrangement, or inspiration..."
-                  className="w-full resize-y rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-sm leading-relaxed text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
+                  className="w-full resize-y bg-transparent p-3.5 text-sm leading-relaxed text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)]/60 outline-none"
                 />
-              </div>
+              </M3OutlinedField>
 
               {/* Styles */}
-              <div>
-                <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <label
-                    htmlFor="song-styles"
-                    className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500"
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
+              <M3OutlinedField
+                label={
+                  <>
+                    <Sparkles className="h-3 w-3" />
                     Styles
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-slate-400 dark:text-slate-500">
-                      {draft.styles.length.toLocaleString()} / 10,000 chars
-                    </span>
-                    {renderCopyButton('styles', draft.styles, 'Styles')}
-                  </div>
-                </div>
+                  </>
+                }
+                htmlFor="song-styles"
+                trailing={renderCopyButton('styles', draft.styles, 'Styles')}
+                supportingText={`${draft.styles.length.toLocaleString()} / 10,000 chars`}
+              >
                 <textarea
                   id="song-styles"
                   rows={4}
@@ -799,26 +786,17 @@ export function SongsWorkspace({
                   value={draft.styles}
                   onChange={(e) => setDraft((prev) => ({ ...prev, styles: e.target.value }))}
                   placeholder="e.g. Indie Folk, Acoustic Guitar, 92 BPM, Warm harmonies..."
-                  className="w-full resize-y rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-sm leading-relaxed text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
+                  className="w-full resize-y bg-transparent px-3.5 pb-3.5 pt-1.5 text-sm leading-relaxed text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)]/60 outline-none"
                 />
-              </div>
+              </M3OutlinedField>
 
               {/* Lyrics */}
-              <div>
-                <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <label
-                    htmlFor="song-lyrics"
-                    className="block text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500"
-                  >
-                    Lyrics
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-slate-400 dark:text-slate-500">
-                      {draft.lyrics.length.toLocaleString()} / 50,000 chars
-                    </span>
-                    {renderCopyButton('lyrics', draft.lyrics, 'Lyrics')}
-                  </div>
-                </div>
+              <M3OutlinedField
+                label="Lyrics"
+                htmlFor="song-lyrics"
+                trailing={renderCopyButton('lyrics', draft.lyrics, 'Lyrics')}
+                supportingText={`${draft.lyrics.length.toLocaleString()} / 50,000 chars`}
+              >
                 <textarea
                   id="song-lyrics"
                   rows={14}
@@ -826,13 +804,13 @@ export function SongsWorkspace({
                   value={draft.lyrics}
                   onChange={(e) => setDraft((prev) => ({ ...prev, lyrics: e.target.value }))}
                   placeholder="[Verse 1]&#10;Write your lyrics, sections, and vocal phrasing..."
-                  className="w-full resize-y rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm leading-relaxed text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
+                  className="w-full resize-y bg-transparent px-4 pb-4 pt-1.5 text-sm leading-relaxed text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)]/60 outline-none"
                 />
-              </div>
+              </M3OutlinedField>
 
               {/* Footer metadata */}
               {selectedSong && !isCreating && (
-                <div className="flex justify-end border-t border-slate-100 pt-3 text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
+                <div className="flex justify-end border-t border-[var(--md-sys-color-outline-variant)]/60 pt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">
                   <span>
                     Created {formatTimestamp(selectedSong.createdAt)} • Updated{' '}
                     {formatTimestamp(selectedSong.updatedAt)}

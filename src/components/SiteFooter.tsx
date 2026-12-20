@@ -8,14 +8,12 @@ export function SiteFooter({ containerClassName = 'w-full px-5 sm:px-6' }: SiteF
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative z-10 shrink-0 border-t border-slate-200 bg-white/90 text-xs text-slate-500 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-400">
+    <footer className="relative z-10 shrink-0 border-t border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] text-xs text-[var(--md-sys-color-on-surface-variant)]">
       <div
-        className={`flex flex-col items-start justify-between gap-2.5 py-3 sm:flex-row sm:items-center ${containerClassName}`}
+        className={`flex flex-col items-start justify-between gap-2.5 py-2.5 sm:flex-row sm:items-center ${containerClassName}`}
       >
         {/* Left-aligned Copyright */}
-        <p className="text-slate-500 dark:text-slate-400">
-          &copy; {year} SongCodex. All rights reserved.
-        </p>
+        <p>&copy; {year} SongCodex. All rights reserved.</p>
 
         {/* Right-aligned Follow Us & Support Email */}
         <div className="flex flex-wrap items-center gap-4 sm:gap-5">
@@ -24,11 +22,11 @@ export function SiteFooter({ containerClassName = 'w-full px-5 sm:px-6' }: SiteF
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Follow us on Facebook"
-            className="inline-flex items-center gap-1.5 font-medium text-slate-600 transition hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
+            className="inline-flex items-center gap-1.5 font-medium text-[var(--md-sys-color-on-surface-variant)] transition hover:text-[var(--md-sys-color-primary)]"
           >
             <span>Follow us</span>
             <svg
-              className="h-4 w-4 shrink-0 fill-current text-[#1877F2] dark:text-sky-400"
+              className="h-4 w-4 shrink-0 fill-current text-[#1877F2] dark:text-[var(--md-sys-color-primary)]"
               viewBox="0 0 24 24"
               aria-hidden="true"
             >
@@ -36,13 +34,13 @@ export function SiteFooter({ containerClassName = 'w-full px-5 sm:px-6' }: SiteF
             </svg>
           </a>
 
-          <span className="hidden h-3.5 w-px bg-slate-200 sm:inline-block dark:bg-slate-800" />
+          <span className="hidden h-3.5 w-px bg-[var(--md-sys-color-outline-variant)] sm:inline-block" />
 
           <a
             href="mailto:support@songcodex.app"
-            className="inline-flex items-center gap-1.5 font-medium text-slate-600 transition hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
+            className="inline-flex items-center gap-1.5 font-medium text-[var(--md-sys-color-on-surface-variant)] transition hover:text-[var(--md-sys-color-primary)]"
           >
-            <Mail className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
+            <Mail className="h-3.5 w-3.5 shrink-0" />
             <span>support@songcodex.app</span>
           </a>
         </div>

@@ -74,28 +74,22 @@ export function Sidebar({
         key={item.id}
         type="button"
         onClick={() => handleNav(item.id)}
-        className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+        className={`flex w-full items-center justify-between rounded-full px-4 py-2.5 text-sm font-medium transition ${
           active
-            ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
+            ? 'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]'
+            : 'text-[var(--md-sys-color-on-surface-variant)] hover:bg-[color-mix(in_srgb,var(--md-sys-color-on-surface)_8%,transparent)] hover:text-[var(--md-sys-color-on-surface)]'
         }`}
       >
         <span className="flex items-center gap-3">
-          <Icon
-            className={`h-4.5 w-4.5 ${
-              active
-                ? 'text-indigo-600 dark:text-indigo-400'
-                : 'text-slate-400 dark:text-slate-500'
-            }`}
-          />
+          <Icon className="h-4.5 w-4.5" />
           <span>{item.label}</span>
         </span>
         {count !== null && (
           <span
-            className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
               active
-                ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/80 dark:text-indigo-200'
-                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                ? 'bg-[var(--md-sys-color-primary)]/15 text-[var(--md-sys-color-on-primary-container)]'
+                : 'text-[var(--md-sys-color-on-surface-variant)]'
             }`}
           >
             {count}
@@ -105,79 +99,79 @@ export function Sidebar({
     );
   };
 
+  const brandContent = (
+    <>
+      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]">
+        <SongCodexIcon className="h-6 w-6" />
+      </div>
+      <div>
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
+            SongCodex
+          </span>
+          <BetaTag />
+        </div>
+        <span className="block text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
+          Songwriting Studio
+        </span>
+      </div>
+    </>
+  );
+
   return (
     <>
       {mobileOpen && (
         <div
           onClick={onCloseMobile}
-          className="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-30 bg-black/50 backdrop-blur-xs lg:hidden"
         />
       )}
 
+      {/* Material 3 Navigation Drawer */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white transition-transform duration-200 ease-out lg:static lg:translate-x-0 dark:border-slate-800 dark:bg-slate-900 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-68 shrink-0 flex-col border-r border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] transition-transform duration-200 ease-out lg:static lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Brand Header */}
-        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5 dark:border-slate-800">
-          {(() => {
-            const brandContent = (
-              <>
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-indigo-800 text-white shadow-xs">
-                  <SongCodexIcon className="h-6 w-6" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-                      SongCodex
-                    </span>
-                    <BetaTag />
-                  </div>
-                  <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    Songwriting Studio
-                  </span>
-                </div>
-              </>
-            );
-            return onGoToLanding ? (
-              <button
-                type="button"
-                onClick={() => {
-                  onGoToLanding();
-                  onCloseMobile();
-                }}
-                title="View SongCodex overview page"
-                className="flex items-center gap-2.5 text-left transition hover:opacity-85"
-              >
-                {brandContent}
-              </button>
-            ) : (
-              <div className="flex items-center gap-2.5">{brandContent}</div>
-            );
-          })()}
+        <div className="flex h-16 items-center justify-between border-b border-[var(--md-sys-color-outline-variant)] px-4">
+          {onGoToLanding ? (
+            <button
+              type="button"
+              onClick={() => {
+                onGoToLanding();
+                onCloseMobile();
+              }}
+              title="View SongCodex overview page"
+              className="flex items-center gap-3 text-left transition hover:opacity-85"
+            >
+              {brandContent}
+            </button>
+          ) : (
+            <div className="flex items-center gap-3">{brandContent}</div>
+          )}
           <button
             type="button"
             onClick={onCloseMobile}
             aria-label="Close navigation menu"
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden dark:text-slate-400 dark:hover:bg-slate-800"
+            className="rounded-full p-2 text-[var(--md-sys-color-on-surface-variant)] hover:bg-[color-mix(in_srgb,var(--md-sys-color-on-surface)_8%,transparent)] lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Main Navigation */}
-        <nav className="flex-1 space-y-1 p-3.5" aria-label="Main menu">
+        <nav className="flex-1 space-y-1 p-3" aria-label="Main menu">
           {renderNavButton({ id: 'home', label: 'Home', icon: Home })}
-          <div className="my-2.5 border-t border-slate-200 dark:border-slate-800" />
-          <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <div className="mx-3 my-2.5 border-t border-[var(--md-sys-color-outline-variant)]" />
+          <p className="px-4 pb-1 text-[11px] font-medium uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]">
             Workspaces
           </p>
           {WORKSPACE_ITEMS.map(renderNavButton)}
         </nav>
 
-        {/* Bottom Beta Notice, Theme Toggle, Settings & User Profile */}
-        <div className="space-y-2.5 border-t border-slate-200 p-3.5 dark:border-slate-800">
+        {/* Bottom Beta Notice, Theme Switch, Settings, Contact Us & User Profile */}
+        <div className="space-y-2 border-t border-[var(--md-sys-color-outline-variant)] p-3">
           <BetaBadge tone="surface" onClick={() => handleNav('contact')} />
 
           <ThemeToggle variant="pill" />
@@ -185,23 +179,23 @@ export function Sidebar({
           {renderNavButton({ id: 'settings', label: 'Settings', icon: Settings })}
           {renderNavButton({ id: 'contact', label: 'Contact Us', icon: Mail })}
 
-          <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 dark:border-slate-800 dark:bg-slate-950/60">
+          <div className="flex items-center gap-2.5 rounded-2xl bg-[var(--md-sys-color-surface-container-high)] p-2.5">
             {user?.photoURL ? (
               <img
                 src={user.photoURL}
                 alt={user.displayName || 'User avatar'}
-                className="h-9 w-9 shrink-0 rounded-lg object-cover"
+                className="h-9 w-9 shrink-0 rounded-full object-cover"
               />
             ) : (
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-xs font-semibold text-white">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] text-xs font-medium text-[var(--md-sys-color-on-primary)]">
                 {initials}
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+              <p className="truncate text-xs font-medium text-[var(--md-sys-color-on-surface)]">
                 {user?.displayName || 'Songwriter'}
               </p>
-              <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="truncate text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
                 {user?.email || ''}
               </p>
             </div>
@@ -210,7 +204,7 @@ export function Sidebar({
               onClick={() => void logout()}
               title="Sign out"
               aria-label="Sign out"
-              className="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+              className="rounded-full p-2 text-[var(--md-sys-color-on-surface-variant)] transition hover:bg-[var(--md-sys-color-error-container)] hover:text-[var(--md-sys-color-on-error-container)]"
             >
               <LogOut className="h-4 w-4" />
             </button>

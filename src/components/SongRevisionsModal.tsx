@@ -16,6 +16,7 @@ import type { Artist } from '../types/artist';
 import type { SongInput, SongRevision } from '../types/song';
 import { formatTimestamp } from '../utils/date';
 import { FirestoreErrorCard } from './FirestoreErrorCard';
+import { M3Button } from './m3/M3Controls';
 
 interface SongRevisionsModalProps {
   open: boolean;
@@ -93,7 +94,7 @@ export function SongRevisionsModal({
         setCopiedField((prev) => (prev === field ? null : prev));
       }, 2000);
     } catch {
-      // Ignore clipboard failure
+      // Clipboard failure ignored
     }
   };
 
@@ -107,32 +108,35 @@ export function SongRevisionsModal({
     }
   };
 
-  const revArtist = selectedRevision?.artistId
-    ? artistsById.get(selectedRevision.artistId)?.artistName
+  const revArtistRecord = selectedRevision?.artistId
+    ? artistsById.get(selectedRevision.artistId)
     : undefined;
+  const revArtist = revArtistRecord?.artistName;
+  const revDisplayImage =
+    selectedRevision?.image.trim() || revArtistRecord?.artistImage || '';
   const revAlbum = selectedRevision?.albumId
     ? albumsById.get(selectedRevision.albumId)?.title
     : undefined;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-xs sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-xs sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label="Song revision history"
     >
-      <div className="flex h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
-              <History className="h-4.5 w-4.5" />
+      <div className="flex h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]">
+        {/* Material 3 Dialog Header */}
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] px-6 py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]">
+              <History className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="truncate text-sm font-bold text-slate-900 dark:text-white">
+              <h2 className="truncate text-base font-bold text-[var(--md-sys-color-on-surface)]">
                 Revisions — {songTitle || 'Untitled Song'}
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 Inspect or restore previous saved versions of this song.
               </p>
             </div>
@@ -141,7 +145,7 @@ export function SongRevisionsModal({
             type="button"
             onClick={onClose}
             aria-label="Close revisions"
-            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            className="rounded-full p-2 text-[var(--md-sys-color-on-surface-variant)] transition hover:bg-[var(--md-sys-color-surface-container-high)]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -150,8 +154,8 @@ export function SongRevisionsModal({
         {/* Modal Body */}
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
           {/* Left Column: Revisions List */}
-          <div className="flex w-full shrink-0 flex-col border-b border-slate-200 bg-slate-50/70 md:w-76 md:border-b-0 md:border-r dark:border-slate-800 dark:bg-slate-950/60">
-            <div className="border-b border-slate-200 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:border-slate-800 dark:text-slate-500">
+          <div className="flex w-full shrink-0 flex-col border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] md:w-76 md:border-b-0 md:border-r">
+            <div className="border-b border-[var(--md-sys-color-outline-variant)] px-4 py-3 text-xs font-medium uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]">
               Saved Versions ({revisions.length})
             </div>
 
@@ -165,17 +169,17 @@ export function SongRevisionsModal({
                   {[1, 2, 3].map((n) => (
                     <div
                       key={n}
-                      className="h-16 animate-pulse rounded-xl border border-slate-200 bg-slate-100/70 dark:border-slate-800 dark:bg-slate-800/40"
+                      className="h-16 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container-low)]"
                     />
                   ))}
                 </div>
               ) : revisions.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-200 p-5 text-center dark:border-slate-800">
-                  <History className="mx-auto mb-2 h-6 w-6 text-slate-400" />
-                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <div className="rounded-2xl border border-dashed border-[var(--md-sys-color-outline-variant)] p-5 text-center">
+                  <History className="mx-auto mb-2 h-6 w-6 text-[var(--md-sys-color-on-surface-variant)]" />
+                  <p className="text-xs font-medium text-[var(--md-sys-color-on-surface)]">
                     No revisions saved yet
                   </p>
-                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="mt-1 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
                     A new revision is saved automatically whenever you save changes to this song.
                   </p>
                 </div>
@@ -187,22 +191,22 @@ export function SongRevisionsModal({
                       key={rev.id}
                       type="button"
                       onClick={() => setSelectedRevisionId(rev.id)}
-                      className={`w-full rounded-xl border p-3 text-left transition ${
+                      className={`w-full rounded-2xl border p-3 text-left transition ${
                         active
-                          ? 'border-indigo-500 bg-indigo-50/80 dark:border-indigo-500/80 dark:bg-indigo-950/40'
-                          : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
+                          ? 'border-transparent bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]'
+                          : 'border-[var(--md-sys-color-outline-variant)]/50 bg-[var(--md-sys-color-surface-container-low)] hover:bg-[var(--md-sys-color-surface-container)]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center rounded-md bg-indigo-100 px-2 py-0.5 text-[11px] font-bold text-indigo-700 dark:bg-indigo-900/70 dark:text-indigo-200">
+                        <span className="inline-flex items-center rounded-full bg-[var(--md-sys-color-primary-container)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--md-sys-color-on-primary-container)]">
                           v{rev.versionNumber}
                         </span>
-                        <span className="flex items-center gap-1 text-[11px] text-slate-400 dark:text-slate-500">
+                        <span className="flex items-center gap-1 text-[11px] text-[var(--md-sys-color-on-surface-variant)]">
                           <Clock className="h-3 w-3" />
                           {formatTimestamp(rev.createdAt)}
                         </span>
                       </div>
-                      <p className="mt-1.5 truncate text-xs font-semibold text-slate-800 dark:text-slate-200">
+                      <p className="mt-1.5 truncate text-xs font-medium text-[var(--md-sys-color-on-surface)]">
                         {rev.note || rev.title}
                       </p>
                     </button>
@@ -213,14 +217,14 @@ export function SongRevisionsModal({
           </div>
 
           {/* Right Column: Selected Revision Snapshot Preview */}
-          <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-white dark:bg-slate-900">
+          <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-[var(--md-sys-color-surface-container-low)]">
             {!selectedRevision ? (
               <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-                <ListMusic className="mb-2.5 h-8 w-8 text-slate-400" />
-                <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                <ListMusic className="mb-2.5 h-8 w-8 text-[var(--md-sys-color-on-surface-variant)]" />
+                <p className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
                   Select a revision to inspect
                 </p>
-                <p className="mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-1 max-w-sm text-xs text-[var(--md-sys-color-on-surface-variant)]">
                   Click any saved version on the left to view its title, description, styles, lyrics,
                   and artwork as it appeared when saved.
                 </p>
@@ -228,82 +232,80 @@ export function SongRevisionsModal({
             ) : (
               <>
                 {/* Preview Action Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3 dark:border-slate-800">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--md-sys-color-outline-variant)] px-5 py-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                    <span className="rounded-full bg-[var(--md-sys-color-surface-container-high)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-surface)]">
                       Revision v{selectedRevision.versionNumber}
                     </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                    <span className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                       {formatTimestamp(selectedRevision.createdAt)}
                     </span>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
                     {confirmDeleteId !== selectedRevision.id ? (
-                      <button
-                        type="button"
+                      <M3Button
+                        variant="error-outlined"
+                        size="xs"
                         onClick={() => setConfirmDeleteId(selectedRevision.id)}
-                        className="inline-flex items-center gap-1 rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400 dark:hover:bg-rose-950/40"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Delete
-                      </button>
+                      </M3Button>
                     ) : (
-                      <div className="flex items-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-2 py-1 dark:border-rose-800 dark:bg-rose-950/60">
-                        <span className="text-xs font-medium text-rose-700 dark:text-rose-300">
-                          Delete?
-                        </span>
-                        <button
-                          type="button"
+                      <div className="flex items-center gap-1.5 rounded-full border border-[var(--md-sys-color-error)] bg-[var(--md-sys-color-error-container)] px-3 py-1 text-[var(--md-sys-color-on-error-container)]">
+                        <span className="text-xs font-medium">Delete?</span>
+                        <M3Button
+                          variant="error-filled"
+                          size="xs"
                           disabled={deletingId === selectedRevision.id}
                           onClick={() => void handleConfirmDelete(selectedRevision.id)}
-                          className="rounded-lg bg-rose-600 px-2 py-0.5 text-xs font-semibold text-white hover:bg-rose-500"
                         >
                           {deletingId === selectedRevision.id ? '...' : 'Confirm'}
-                        </button>
+                        </M3Button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="rounded-lg px-2 py-0.5 text-xs text-slate-600 dark:text-slate-300"
+                          className="rounded-full px-2 py-0.5 text-xs"
                         >
                           Cancel
                         </button>
                       </div>
                     )}
 
-                    <button
-                      type="button"
+                    <M3Button
+                      variant="filled"
+                      size="xs"
                       onClick={() => onRestoreRevision(selectedRevision)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       Restore into Editor
-                    </button>
+                    </M3Button>
                   </div>
                 </div>
 
                 {/* Snapshot Content */}
                 <div className="flex-1 space-y-5 overflow-y-auto p-5">
                   {selectedRevision.note && (
-                    <div className="rounded-xl border border-indigo-200/70 bg-indigo-50/60 px-3.5 py-2.5 text-xs text-indigo-800 dark:border-indigo-900/60 dark:bg-indigo-950/30 dark:text-indigo-200">
-                      <span className="font-semibold">Revision note:</span> {selectedRevision.note}
+                    <div className="rounded-2xl bg-[var(--md-sys-color-secondary-container)] px-4 py-2.5 text-xs text-[var(--md-sys-color-on-secondary-container)]">
+                      <span className="font-bold">Revision note:</span> {selectedRevision.note}
                     </div>
                   )}
 
                   {/* Diff Summary vs Current Editor */}
                   <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="font-medium text-slate-500 dark:text-slate-400">
+                    <span className="font-medium text-[var(--md-sys-color-on-surface-variant)]">
                       Compared to current editor:
                     </span>
                     {changedFields.length === 0 ? (
-                      <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                      <span className="rounded-full bg-[var(--md-sys-color-success-container)] px-2.5 py-0.5 font-medium text-[var(--md-sys-color-on-success-container)]">
                         Matches current editor
                       </span>
                     ) : (
                       changedFields.map((field) => (
                         <span
                           key={field}
-                          className="rounded-md bg-amber-50 px-2 py-0.5 font-medium text-amber-700 dark:bg-amber-950/50 dark:text-amber-300"
+                          className="rounded-full bg-[var(--md-sys-color-warning-container)] px-2.5 py-0.5 font-medium text-[var(--md-sys-color-on-warning-container)]"
                         >
                           {field} differs
                         </span>
@@ -312,23 +314,23 @@ export function SongRevisionsModal({
                   </div>
 
                   {/* Title, Artwork & Metadata */}
-                  <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-950/60">
-                    {selectedRevision.image ? (
+                  <div className="flex flex-col gap-4 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] p-4 sm:flex-row sm:items-center">
+                    {revDisplayImage ? (
                       <img
-                        src={selectedRevision.image}
+                        src={revDisplayImage}
                         alt={selectedRevision.title}
-                        className="h-20 w-20 shrink-0 rounded-xl object-cover"
+                        className="h-20 w-20 shrink-0 rounded-2xl object-cover"
                       />
                     ) : (
-                      <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-slate-200/70 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                      <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]">
                         <ListMusic className="h-7 w-7" />
                       </div>
                     )}
                     <div className="min-w-0 space-y-1.5">
-                      <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                      <h3 className="text-lg font-bold text-[var(--md-sys-color-on-surface)]">
                         {selectedRevision.title}
                       </h3>
-                      <div className="flex flex-wrap gap-3 text-xs text-slate-600 dark:text-slate-400">
+                      <div className="flex flex-wrap gap-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">
                         <span className="inline-flex items-center gap-1">
                           <Users className="h-3.5 w-3.5" />
                           {revArtist || (selectedRevision.artistId ? 'Unavailable artist' : 'No artist')}
@@ -343,12 +345,12 @@ export function SongRevisionsModal({
 
                   {/* Description */}
                   <div>
-                    <h4 className="mb-1.5 text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    <h4 className="mb-1.5 text-xs font-medium uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]">
                       Description
                     </h4>
-                    <div className="whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-sm leading-relaxed text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
+                    <div className="whitespace-pre-wrap rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 text-sm leading-relaxed text-[var(--md-sys-color-on-surface)]">
                       {selectedRevision.description || (
-                        <span className="italic text-slate-400 dark:text-slate-500">
+                        <span className="italic text-[var(--md-sys-color-on-surface-variant)]">
                           No description in this revision
                         </span>
                       )}
@@ -358,18 +360,18 @@ export function SongRevisionsModal({
                   {/* Styles */}
                   <div>
                     <div className="mb-1.5 flex items-center justify-between">
-                      <h4 className="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      <h4 className="text-xs font-medium uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]">
                         Styles
                       </h4>
-                      <button
-                        type="button"
+                      <M3Button
+                        variant="tonal"
+                        size="xs"
                         disabled={!selectedRevision.styles}
                         onClick={() => void handleCopy('styles', selectedRevision.styles)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-45 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                       >
                         {copiedField === 'styles' ? (
                           <>
-                            <Check className="h-3 w-3 text-emerald-500" />
+                            <Check className="h-3 w-3 text-[var(--md-sys-color-success)]" />
                             Copied
                           </>
                         ) : (
@@ -378,11 +380,11 @@ export function SongRevisionsModal({
                             Copy
                           </>
                         )}
-                      </button>
+                      </M3Button>
                     </div>
-                    <div className="whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-sm leading-relaxed text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
+                    <div className="whitespace-pre-wrap rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 text-sm leading-relaxed text-[var(--md-sys-color-on-surface)]">
                       {selectedRevision.styles || (
-                        <span className="italic text-slate-400 dark:text-slate-500">
+                        <span className="italic text-[var(--md-sys-color-on-surface-variant)]">
                           No styles in this revision
                         </span>
                       )}
@@ -392,18 +394,18 @@ export function SongRevisionsModal({
                   {/* Lyrics */}
                   <div>
                     <div className="mb-1.5 flex items-center justify-between">
-                      <h4 className="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      <h4 className="text-xs font-medium uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]">
                         Lyrics
                       </h4>
-                      <button
-                        type="button"
+                      <M3Button
+                        variant="tonal"
+                        size="xs"
                         disabled={!selectedRevision.lyrics}
                         onClick={() => void handleCopy('lyrics', selectedRevision.lyrics)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-45 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                       >
                         {copiedField === 'lyrics' ? (
                           <>
-                            <Check className="h-3 w-3 text-emerald-500" />
+                            <Check className="h-3 w-3 text-[var(--md-sys-color-success)]" />
                             Copied
                           </>
                         ) : (
@@ -412,11 +414,11 @@ export function SongRevisionsModal({
                             Copy
                           </>
                         )}
-                      </button>
+                      </M3Button>
                     </div>
-                    <div className="whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm leading-relaxed text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200">
+                    <div className="whitespace-pre-wrap rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 text-sm leading-relaxed text-[var(--md-sys-color-on-surface)]">
                       {selectedRevision.lyrics || (
-                        <span className="italic text-slate-400 dark:text-slate-500">
+                        <span className="italic text-[var(--md-sys-color-on-surface-variant)]">
                           No lyrics in this revision
                         </span>
                       )}

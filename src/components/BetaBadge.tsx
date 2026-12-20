@@ -5,8 +5,8 @@ interface BetaTagProps {
 export function BetaTag({ tone = 'surface' }: BetaTagProps) {
   const pillClasses =
     tone === 'glass'
-      ? 'rounded-md bg-amber-400/25 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-200'
-      : 'rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:bg-amber-400/20 dark:text-amber-300';
+      ? 'rounded-full border border-white/25 bg-white/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white'
+      : 'rounded-full border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]';
 
   return <span className={pillClasses}>Beta</span>;
 }
@@ -21,16 +21,16 @@ export function BetaBadge({ tone = 'surface', onClick, className = '' }: BetaBad
   const isGlass = tone === 'glass';
 
   const containerClasses = isGlass
-    ? 'rounded-xl border border-amber-300/35 bg-amber-400/15 p-3 text-left backdrop-blur-sm'
-    : 'rounded-xl border border-amber-200/80 bg-amber-50/80 p-2.5 text-left dark:border-amber-900/60 dark:bg-amber-950/35';
+    ? 'rounded-2xl border border-white/25 bg-white/10 p-3 text-left backdrop-blur-sm'
+    : 'rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] p-3 text-left';
 
   const headingClasses = isGlass
-    ? 'text-xs font-semibold text-amber-100'
-    : 'text-[11px] font-semibold text-amber-900 dark:text-amber-200';
+    ? 'text-xs font-medium text-white'
+    : 'text-[11px] font-medium text-[var(--md-sys-color-on-surface)]';
 
   const bodyClasses = isGlass
-    ? 'mt-1 text-xs leading-snug text-amber-100/90'
-    : 'mt-1 text-[11px] leading-snug text-amber-800/90 dark:text-amber-200/80';
+    ? 'mt-1 text-xs leading-snug text-white/85'
+    : 'mt-1 text-[11px] leading-snug text-[var(--md-sys-color-on-surface-variant)]';
 
   const content = (
     <>
@@ -47,7 +47,7 @@ export function BetaBadge({ tone = 'surface', onClick, className = '' }: BetaBad
       <button
         type="button"
         onClick={onClick}
-        className={`w-full transition hover:bg-amber-100/70 dark:hover:bg-amber-950/60 ${containerClasses} ${className}`}
+        className={`w-full transition hover:brightness-95 dark:hover:brightness-110 ${containerClasses} ${className}`}
       >
         {content}
       </button>

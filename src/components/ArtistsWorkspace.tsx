@@ -5,7 +5,6 @@ import {
   Check,
   Image as ImageIcon,
   Plus,
-  Search,
   Trash2,
   UserPlus,
   Users,
@@ -23,6 +22,7 @@ import { isValidImageInput } from '../utils/imageUpload';
 import { EditorFooterBar } from './EditorFooterBar';
 import { FirestoreErrorCard } from './FirestoreErrorCard';
 import { ImageField } from './ImageField';
+import { M3Button, M3OutlinedField, M3SearchBar } from './m3/M3Controls';
 
 interface ArtistsWorkspaceProps {
   artists: Artist[];
@@ -262,40 +262,31 @@ export function ArtistsWorkspace({
     <div className="flex h-full min-h-0 flex-col lg:flex-row">
       {/* Artists List Column */}
       <section
-        className={`flex w-full shrink-0 flex-col border-b border-slate-200 bg-white lg:w-88 lg:border-b-0 lg:border-r xl:w-96 dark:border-slate-800 dark:bg-slate-900/70 ${
+        className={`flex w-full shrink-0 flex-col border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] lg:w-88 lg:border-b-0 lg:border-r xl:w-96 ${
           mobileShowEditor ? 'hidden lg:flex' : 'flex flex-1 lg:flex-none'
         }`}
       >
-        <div className="space-y-3 border-b border-slate-200 p-4 dark:border-slate-800">
+        <div className="space-y-3 border-b border-[var(--md-sys-color-outline-variant)] p-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+              <h1 className="text-lg font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
                 Artists
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 {artists.length} {artists.length === 1 ? 'artist' : 'artists'} saved
               </p>
             </div>
-            <button
-              type="button"
-              onClick={startNewArtist}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500"
-            >
+            <M3Button variant="filled" size="sm" onClick={startNewArtist}>
               <Plus className="h-4 w-4" />
               New Artist
-            </button>
+            </M3Button>
           </div>
 
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search artists or members..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:bg-slate-900"
-            />
-          </div>
+          <M3SearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder="Search artists or members..."
+          />
         </div>
 
         <div className="flex-1 space-y-2 overflow-y-auto p-3">
@@ -312,17 +303,17 @@ export function ArtistsWorkspace({
               {[1, 2, 3].map((n) => (
                 <div
                   key={n}
-                  className="h-20 animate-pulse rounded-xl border border-slate-200 bg-slate-100/70 dark:border-slate-800 dark:bg-slate-800/40"
+                  className="h-20 animate-pulse rounded-2xl bg-[var(--md-sys-color-surface-container-low)]"
                 />
               ))}
             </div>
           ) : filteredArtists.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 px-4 py-10 text-center dark:border-slate-800">
-              <Users className="mb-2.5 h-7 w-7 text-indigo-500" />
-              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[var(--md-sys-color-outline-variant)] px-4 py-10 text-center">
+              <Users className="mb-2.5 h-7 w-7 text-[var(--md-sys-color-primary)]" />
+              <p className="text-sm font-medium text-[var(--md-sys-color-on-surface)]">
                 {artists.length === 0 ? 'No artists yet' : 'No matching artists'}
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
                 {artists.length === 0
                   ? 'Add your first artist, band, or collaborator in the editor.'
                   : 'Try a different search term.'}
@@ -348,35 +339,35 @@ export function ArtistsWorkspace({
                       handleSelectFromList(artist.id);
                     }
                   }}
-                  className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${
+                  className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 transition ${
                     active
-                      ? 'border-indigo-500 bg-indigo-50/70 shadow-xs dark:border-indigo-500/80 dark:bg-indigo-950/35'
-                      : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/80 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800/50'
+                      ? 'border-transparent bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]'
+                      : 'border-[var(--md-sys-color-outline-variant)]/50 bg-[var(--md-sys-color-surface-container-low)] hover:bg-[var(--md-sys-color-surface-container)]'
                   }`}
                 >
                   {artist.artistImage ? (
                     <img
                       src={artist.artistImage}
                       alt={artist.artistName}
-                      className="h-11 w-11 shrink-0 rounded-xl bg-slate-100 object-cover dark:bg-slate-800"
+                      className="h-12 w-12 shrink-0 rounded-2xl bg-[var(--md-sys-color-surface-container-high)] object-cover"
                     />
                   ) : (
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--md-sys-color-primary-container)] text-xs font-bold text-[var(--md-sys-color-on-primary-container)]">
                       {getInitials(artist.artistName)}
                     </div>
                   )}
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <h3 className="truncate text-sm font-medium text-[var(--md-sys-color-on-surface)]">
                         {artist.artistName}
                       </h3>
-                      <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                      <span className="shrink-0 rounded-full bg-[var(--md-sys-color-surface-container-high)] px-2 py-0.5 text-[11px] font-medium text-[var(--md-sys-color-on-surface-variant)]">
                         {artist.members.length}{' '}
                         {artist.members.length === 1 ? 'member' : 'members'}
                       </span>
                     </div>
-                    <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
+                    <p className="mt-0.5 truncate text-xs text-[var(--md-sys-color-on-surface-variant)]">
                       {memberSummary}
                     </p>
                   </div>
@@ -389,27 +380,28 @@ export function ArtistsWorkspace({
 
       {/* Main Artist Editor Panel */}
       <section
-        className={`flex min-w-0 flex-1 flex-col bg-slate-50/70 dark:bg-slate-950 ${
+        className={`flex min-w-0 flex-1 flex-col bg-[var(--md-sys-color-surface)] ${
           mobileShowEditor || artists.length === 0 ? 'flex' : 'hidden lg:flex'
         }`}
       >
         <form onSubmit={(e) => void handleSave(e)} className="flex h-full flex-col">
           {/* Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 sm:px-6">
             <div className="flex items-center gap-2.5">
-              <button
-                type="button"
+              <M3Button
+                variant="outlined"
+                size="xs"
                 onClick={() => setMobileShowEditor(false)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 lg:hidden dark:border-slate-700 dark:text-slate-300"
+                className="lg:hidden"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 List
-              </button>
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              </M3Button>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--md-sys-color-surface-container-high)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-surface)]">
                 {isCreating || !selectedArtist ? 'New Artist' : 'Editing Artist'}
               </span>
               {isDirty && (
-                <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                <span className="text-xs font-medium text-[var(--md-sys-color-warning)]">
                   • Unsaved changes
                 </span>
               )}
@@ -419,10 +411,10 @@ export function ArtistsWorkspace({
           {/* Feedback */}
           {feedback && (
             <div
-              className={`mx-4 mt-3 flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium sm:mx-6 ${
+              className={`mx-4 mt-3 flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-medium sm:mx-6 ${
                 feedback.type === 'success'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
-                  : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300'
+                  ? 'bg-[var(--md-sys-color-success-container)] text-[var(--md-sys-color-on-success-container)]'
+                  : 'bg-[var(--md-sys-color-error-container)] text-[var(--md-sys-color-on-error-container)]'
               }`}
             >
               {feedback.type === 'success' ? (
@@ -436,8 +428,8 @@ export function ArtistsWorkspace({
 
           {/* Artist Form */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-            <div className="mx-auto max-w-4xl space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7 dark:border-slate-800 dark:bg-slate-900">
-              {/* Top Profile Row: Image Preview + Artist Name + Image Input */}
+            <div className="mx-auto max-w-4xl space-y-6 rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:p-7">
+              {/* Top Profile Row */}
               <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
                 <div className="flex shrink-0 flex-col items-center gap-2">
                   {draft.artistImage && !imagePreviewError ? (
@@ -445,30 +437,23 @@ export function ArtistsWorkspace({
                       src={draft.artistImage}
                       alt={draft.artistName || 'Artist preview'}
                       onError={() => setImagePreviewError(true)}
-                      className="h-24 w-24 rounded-2xl border border-slate-200 object-cover shadow-xs dark:border-slate-700"
+                      className="h-28 w-28 rounded-2xl border border-[var(--md-sys-color-outline-variant)] object-cover"
                     />
                   ) : (
-                    <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-500">
+                    <div className="flex h-28 w-28 items-center justify-center rounded-2xl border border-dashed border-[var(--md-sys-color-outline)] bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface-variant)]">
                       {draft.artistName.trim() ? (
-                        <span className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+                        <span className="text-2xl font-bold text-[var(--md-sys-color-primary)]">
                           {getInitials(draft.artistName)}
                         </span>
                       ) : (
-                        <ImageIcon className="h-7 w-7" />
+                        <ImageIcon className="h-8 w-8" />
                       )}
                     </div>
                   )}
                 </div>
 
                 <div className="min-w-0 flex-1 space-y-4">
-                  {/* Artist Name */}
-                  <div>
-                    <label
-                      htmlFor="artist-name"
-                      className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500"
-                    >
-                      Artist Name
-                    </label>
+                  <M3OutlinedField label="Artist Name" htmlFor="artist-name">
                     <input
                       id="artist-name"
                       type="text"
@@ -479,11 +464,10 @@ export function ArtistsWorkspace({
                         setDraft((prev) => ({ ...prev, artistName: e.target.value }))
                       }
                       placeholder="Enter artist or band name..."
-                      className="w-full border-0 border-b border-slate-200 bg-transparent pb-2 text-2xl font-bold tracking-tight text-slate-900 placeholder-slate-300 outline-none transition focus:border-indigo-500 dark:border-slate-800 dark:text-white dark:placeholder-slate-600"
+                      className="w-full bg-transparent px-4 py-3 text-lg font-medium tracking-tight text-[var(--md-sys-color-on-surface)] placeholder-[var(--md-sys-color-on-surface-variant)]/60 outline-none"
                     />
-                  </div>
+                  </M3OutlinedField>
 
-                  {/* Artist Image (Optional, JPG or PNG) */}
                   <ImageField
                     id="artist-image"
                     label="Artist Image (Optional, JPG or PNG)"
@@ -499,68 +483,68 @@ export function ArtistsWorkspace({
 
               {/* Members (multiple): Name & Title */}
               <div>
-                <div className="mb-2.5 flex items-center justify-between gap-2">
+                <div className="mb-3 flex items-center justify-between gap-2">
                   <div>
-                    <label className="block text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                    <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--md-sys-color-on-surface-variant)]">
                       Members ({draft.members.length})
-                    </label>
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[var(--md-sys-color-on-surface-variant)]">
                       Add one or more members with their name and title/role.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleAddMember}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
-                  >
+                  <M3Button variant="tonal" size="sm" onClick={handleAddMember}>
                     <UserPlus className="h-3.5 w-3.5" />
                     Add Member
-                  </button>
+                  </M3Button>
                 </div>
 
                 {draft.members.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                  <div className="rounded-2xl border border-dashed border-[var(--md-sys-color-outline-variant)] p-5 text-center text-xs text-[var(--md-sys-color-on-surface-variant)]">
                     No members added yet. Click &ldquo;Add Member&rdquo; to add members.
                   </div>
                 ) : (
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     {draft.members.map((member, index) => (
                       <div
                         key={index}
-                        className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-950/70"
+                        className="flex flex-col gap-3 rounded-2xl bg-[var(--md-sys-color-surface-container)] p-3.5 sm:flex-row sm:items-center"
                       >
-                        <div className="min-w-0 flex-1">
-                          <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                            Name
-                          </label>
+                        <M3OutlinedField
+                          label="Name"
+                          surfaceBgClass="bg-[var(--md-sys-color-surface-container)]"
+                          className="min-w-0 flex-1"
+                        >
                           <input
                             type="text"
                             maxLength={120}
                             value={member.name}
                             onChange={(e) => handleUpdateMember(index, 'name', e.target.value)}
                             placeholder="Member name..."
-                            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                            className="w-full bg-transparent px-3.5 py-2 text-sm text-[var(--md-sys-color-on-surface)] outline-none"
                           />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <label className="mb-1 block text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                            Title
-                          </label>
+                        </M3OutlinedField>
+
+                        <M3OutlinedField
+                          label="Title"
+                          surfaceBgClass="bg-[var(--md-sys-color-surface-container)]"
+                          className="min-w-0 flex-1"
+                        >
                           <input
                             type="text"
                             maxLength={120}
                             value={member.title}
                             onChange={(e) => handleUpdateMember(index, 'title', e.target.value)}
                             placeholder="e.g. Lead Vocals, Guitar, Producer..."
-                            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                            className="w-full bg-transparent px-3.5 py-2 text-sm text-[var(--md-sys-color-on-surface)] outline-none"
                           />
-                        </div>
+                        </M3OutlinedField>
+
                         <button
                           type="button"
                           onClick={() => handleRemoveMember(index)}
                           title="Remove member"
                           aria-label="Remove member"
-                          className="self-end rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 sm:mt-4 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                          className="self-end rounded-full p-2 text-[var(--md-sys-color-on-surface-variant)] transition hover:bg-[var(--md-sys-color-error-container)] hover:text-[var(--md-sys-color-on-error-container)] sm:self-center"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -572,7 +556,7 @@ export function ArtistsWorkspace({
 
               {/* Footer metadata */}
               {selectedArtist && !isCreating && (
-                <div className="flex justify-end border-t border-slate-100 pt-3 text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
+                <div className="flex justify-end border-t border-[var(--md-sys-color-outline-variant)]/60 pt-3 text-xs text-[var(--md-sys-color-on-surface-variant)]">
                   <span>
                     Created {formatTimestamp(selectedArtist.createdDate)} • Modified{' '}
                     {formatTimestamp(selectedArtist.modifiedDate)}

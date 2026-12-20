@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AlertCircle, Check, Copy, ExternalLink, RefreshCw } from 'lucide-react';
 import firestoreRulesRaw from '../../firestore.rules?raw';
 import { getActiveFirebaseConfig } from '../lib/firebase';
+import { M3Button } from './m3/M3Controls';
 
 interface FirestoreErrorCardProps {
   error: string;
@@ -25,50 +26,42 @@ export function FirestoreErrorCard({ error, collectionName, onRetry }: Firestore
   };
 
   return (
-    <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200">
+    <div className="rounded-2xl border border-[var(--md-sys-color-error)]/40 bg-[var(--md-sys-color-error-container)] p-4 text-xs text-[var(--md-sys-color-on-error-container)]">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 font-semibold">
+        <div className="flex items-center gap-1.5 font-medium">
           <AlertCircle className="h-4 w-4 shrink-0" />
           Firestore Permissions Needed
         </div>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="inline-flex items-center gap-1 rounded-lg bg-white/80 px-2 py-1 text-[11px] font-semibold text-rose-700 hover:bg-white dark:bg-slate-900 dark:text-rose-300 dark:hover:bg-slate-800"
-        >
+        <M3Button variant="outlined" size="xs" onClick={onRetry}>
           <RefreshCw className="h-3 w-3" />
           Retry
-        </button>
+        </M3Button>
       </div>
-      <p className="mt-1.5 leading-relaxed">{error}</p>
+      <p className="mt-1.5 leading-relaxed opacity-90">{error}</p>
       {isPermissionError && (
-        <div className="mt-2.5 space-y-2 border-t border-rose-200/70 pt-2.5 dark:border-rose-800/60">
-          <p className="leading-relaxed text-rose-700 dark:text-rose-300">
+        <div className="mt-3 space-y-2.5 border-t border-[var(--md-sys-color-on-error-container)]/15 pt-2.5">
+          <p className="leading-relaxed">
             Your Firebase project&apos;s Firestore Security Rules haven&apos;t allowed the{' '}
-            <code className="rounded bg-rose-100 px-1 py-0.5 dark:bg-rose-900/60">
+            <code className="rounded bg-black/10 px-1 py-0.5 dark:bg-white/10">
               {collectionName}
             </code>{' '}
             collection yet. Publish{' '}
-            <code className="rounded bg-rose-100 px-1 py-0.5 dark:bg-rose-900/60">
+            <code className="rounded bg-black/10 px-1 py-0.5 dark:bg-white/10">
               firestore.rules
             </code>{' '}
             in Firebase Console or via CLI.
           </p>
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => void handleCopyRules()}
-              className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-rose-500"
-            >
+            <M3Button variant="error-filled" size="xs" onClick={() => void handleCopyRules()}>
               {copiedRules ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
               {copiedRules ? 'Copied firestore.rules' : 'Copy firestore.rules'}
-            </button>
+            </M3Button>
             {projectId && (
               <a
                 href={`https://console.firebase.google.com/project/${encodeURIComponent(projectId)}/firestore/rules`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100/50 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-300"
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--md-sys-color-on-error-container)]/30 px-3 py-1 text-[11px] font-medium transition hover:bg-black/5 dark:hover:bg-white/10"
               >
                 Open Firebase Rules
                 <ExternalLink className="h-3 w-3" />

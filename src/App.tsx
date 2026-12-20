@@ -233,10 +233,10 @@ function WorkspaceShell() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--md-sys-color-surface)]">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-9 w-9 animate-spin rounded-full border-3 border-indigo-600 border-t-transparent" />
-          <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+          <div className="h-9 w-9 animate-spin rounded-full border-3 border-[var(--md-sys-color-primary)] border-t-transparent" />
+          <p className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">
             Loading workspace...
           </p>
         </div>
@@ -268,7 +268,7 @@ function WorkspaceShell() {
   const activePage: NavPage = isNavPage(activeRoute) ? activeRoute : 'home';
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex h-screen overflow-hidden bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]">
       <Sidebar
         activePage={activePage}
         onSelectPage={navigateToPage}
@@ -282,16 +282,16 @@ function WorkspaceShell() {
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile Top Header */}
-        <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden dark:border-slate-800 dark:bg-slate-900">
+        {/* Material 3 Mobile Top App Bar */}
+        <header className="flex h-16 items-center justify-between border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 lg:hidden">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Open navigation menu"
-            className="inline-flex items-center gap-2 rounded-lg p-1.5 text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-2 rounded-full px-2.5 py-1.5 text-[var(--md-sys-color-on-surface)] transition hover:bg-[color-mix(in_srgb,var(--md-sys-color-on-surface)_8%,transparent)]"
           >
             <Menu className="h-5 w-5" />
-            <span className="text-sm font-semibold">SongCodex</span>
+            <span className="text-base font-medium">SongCodex</span>
             <BetaTag />
           </button>
           <ThemeToggle />

@@ -9,6 +9,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
+import { M3Button } from './m3/M3Controls';
 import type { NavPage } from './Sidebar';
 import { SongCodexIcon } from './SongCodexIcon';
 
@@ -35,7 +36,7 @@ export function HomeView({
     countLabel: string;
     description: string;
     icon: typeof Lightbulb;
-    iconClass: string;
+    containerClass: string;
   }[] = [
     {
       page: 'ideas',
@@ -47,8 +48,8 @@ export function HomeView({
       description:
         'Capture raw lyrical lines, hooks, chord progressions, and concepts with Title and Details. Archive finished sparks and restore them whenever inspiration strikes.',
       icon: Lightbulb,
-      iconClass:
-        'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300',
+      containerClass:
+        'bg-[var(--md-sys-color-warning-container)] text-[var(--md-sys-color-on-warning-container)]',
     },
     {
       page: 'artists',
@@ -57,8 +58,8 @@ export function HomeView({
       description:
         'Keep profiles for solo acts, bands, and collaborators—complete with multiple members (name and title/role) and optional JPG or PNG imagery.',
       icon: Users,
-      iconClass:
-        'bg-sky-50 text-sky-600 dark:bg-sky-950/50 dark:text-sky-300',
+      containerClass:
+        'bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]',
     },
     {
       page: 'albums',
@@ -67,8 +68,8 @@ export function HomeView({
       description:
         'Group projects and releases with a title, description, optional cover art, and an optional link to any artist in your studio.',
       icon: Disc3,
-      iconClass:
-        'bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-300',
+      containerClass:
+        'bg-[var(--md-sys-color-tertiary-container)] text-[var(--md-sys-color-on-tertiary-container)]',
     },
     {
       page: 'songs',
@@ -77,8 +78,8 @@ export function HomeView({
       description:
         'Write full tracks with descriptions, detailed musical styles, lyrics, optional artist and album links, filtering, and one-click clipboard copy.',
       icon: ListMusic,
-      iconClass:
-        'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-300',
+      containerClass:
+        'bg-[var(--md-sys-color-primary-container)] text-[var(--md-sys-color-on-primary-container)]',
     },
   ];
 
@@ -96,30 +97,28 @@ export function HomeView({
     {
       icon: Moon,
       title: 'Light & Dark Studio Modes',
-      body: 'Switch seamlessly between crisp daylight and low-glare dark mode from the sidebar or Settings at any time.',
+      body: 'Switch seamlessly between crisp daylight and low-glare dark mode from the navigation drawer or Settings at any time.',
     },
   ];
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto bg-slate-50/70 dark:bg-slate-950">
-      <header className="border-b border-slate-200 bg-white px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+    <div className="flex h-full flex-col overflow-y-auto bg-[var(--md-sys-color-surface)]">
+      {/* Material 3 Top App Bar */}
+      <header className="border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-6 py-4">
+        <h1 className="text-xl font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
           Home
         </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
           Overview of your SongCodex songwriting studio and workspaces.
         </p>
       </header>
 
       <div className="mx-auto w-full max-w-5xl space-y-8 p-5 sm:p-8">
-        {/* Hero / About Banner */}
-        <section className="relative overflow-hidden rounded-3xl border border-indigo-200/70 bg-gradient-to-br from-indigo-600 via-violet-600 to-slate-900 p-7 text-white shadow-lg shadow-indigo-500/10 sm:p-10 dark:border-indigo-900/50">
-          <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-          <div className="absolute -bottom-20 left-1/3 h-64 w-64 rounded-full bg-indigo-400/20 blur-3xl" />
-
+        {/* Material 3 Primary Container Hero */}
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#381E72] via-[#4F378B] to-[#1D1B20] p-7 text-white sm:p-10">
           <div className="relative max-w-2xl space-y-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-medium backdrop-blur-sm">
-              <SongCodexIcon className="h-4.5 w-4.5 text-white" />
+              <SongCodexIcon className="h-4.5 w-4.5" />
               SongCodex — Songwriting Studio
             </div>
 
@@ -127,42 +126,44 @@ export function HomeView({
               One focused studio for your songwriting catalog.
             </h2>
 
-            <p className="text-sm leading-relaxed text-indigo-100/90 sm:text-base">
+            <p className="text-sm leading-relaxed text-[#EADDFF]/90 sm:text-base">
               SongCodex helps songwriters organize their creative process from initial spark to
               finished track. Capture quick ideas, manage artists and band members, structure albums,
               and write lyrics and production styles—all synced to the cloud.
             </p>
 
             <div className="flex flex-wrap gap-3 pt-2">
-              <button
-                type="button"
+              <M3Button
+                variant="filled"
+                size="md"
                 onClick={() => onNavigate('ideas')}
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50"
+                className="!bg-[#EADDFF] !text-[#21005D]"
               >
                 <Sparkles className="h-4 w-4" />
-                Go to Ideas
+                <span>Go to Ideas</span>
                 <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
+              </M3Button>
+              <M3Button
+                variant="outlined"
+                size="md"
                 onClick={() => onNavigate('songs')}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+                className="!border-white/35 !text-white hover:!bg-white/10"
               >
                 <ListMusic className="h-4 w-4" />
-                Browse Songs
-              </button>
+                <span>Browse Songs</span>
+              </M3Button>
             </div>
           </div>
         </section>
 
-        {/* Core Workspace Modules */}
+        {/* Core Workspace Modules (M3 Tonal Cards) */}
         <section className="space-y-3">
           <div>
-            <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+            <h2 className="text-base font-bold tracking-tight text-[var(--md-sys-color-on-surface)]">
               What&apos;s Inside SongCodex
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Select any workspace below or from the left menu to start creating and editing.
+            <p className="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+              Select any workspace below or from the navigation drawer to start creating and editing.
             </p>
           </div>
 
@@ -174,28 +175,28 @@ export function HomeView({
                   key={section.page}
                   type="button"
                   onClick={() => onNavigate(section.page)}
-                  className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-2xs transition hover:border-indigo-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
+                  className="group flex flex-col justify-between rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 text-left transition hover:border-[var(--md-sys-color-primary)] hover:bg-[var(--md-sys-color-surface-container)]"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
                         <div
-                          className={`flex h-10 w-10 items-center justify-center rounded-xl ${section.iconClass}`}
+                          className={`flex h-11 w-11 items-center justify-center rounded-2xl ${section.containerClass}`}
                         >
                           <Icon className="h-5 w-5" />
                         </div>
                         <div>
-                          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                          <h3 className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">
                             {section.title}
                           </h3>
-                          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                          <span className="text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
                             {section.countLabel}
                           </span>
                         </div>
                       </div>
-                      <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-indigo-500" />
+                      <ArrowRight className="h-4 w-4 text-[var(--md-sys-color-on-surface-variant)] transition group-hover:translate-x-0.5 group-hover:text-[var(--md-sys-color-primary)]" />
                     </div>
-                    <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                    <p className="mt-3 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
                       {section.description}
                     </p>
                   </div>
@@ -212,15 +213,15 @@ export function HomeView({
             return (
               <div
                 key={item.title}
-                className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+                className="rounded-3xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5"
               >
-                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-indigo-600 dark:bg-slate-800 dark:text-indigo-400">
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]">
                   <Icon className="h-4.5 w-4.5" />
                 </div>
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-bold text-[var(--md-sys-color-on-surface)]">
                   {item.title}
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
                   {item.body}
                 </p>
               </div>
