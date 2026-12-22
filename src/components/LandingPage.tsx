@@ -24,7 +24,6 @@ import { ThemeToggle } from './ThemeToggle';
 
 interface LandingPageProps {
   isAuthenticated: boolean;
-  userLabel?: string;
   onGoToLogin: () => void;
   onGoToStudio: () => void;
   onSwitchAccount: () => void;
@@ -111,7 +110,6 @@ const FEATURE_CARDS = [
 
 export function LandingPage({
   isAuthenticated,
-  userLabel,
   onGoToLogin,
   onGoToStudio,
   onSwitchAccount,
@@ -190,7 +188,7 @@ export function LandingPage({
                 className={m3ButtonClassName('filled', 'sm')}
               >
                 <LogIn className="h-4 w-4" />
-                <span>Log In</span>
+                <span>Sign Up / Log In</span>
               </a>
             )}
           </div>
@@ -219,13 +217,13 @@ export function LandingPage({
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             {isAuthenticated ? (
               <>
-                <M3Button variant="filled" size="lg" onClick={onGoToStudio}>
-                  <span>Enter Studio{userLabel ? ` (${userLabel})` : ''}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </M3Button>
                 <M3Button variant="outlined" size="lg" onClick={onSwitchAccount}>
                   <LogOut className="h-4 w-4" />
                   <span>Login / Switch</span>
+                </M3Button>
+                <M3Button variant="filled" size="lg" onClick={onGoToStudio}>
+                  <span>Open Studio</span>
+                  <ArrowRight className="h-4 w-4" />
                 </M3Button>
               </>
             ) : (
@@ -238,7 +236,7 @@ export function LandingPage({
                 className={m3ButtonClassName('filled', 'lg')}
               >
                 <LogIn className="h-4 w-4" />
-                <span>Sign In / Get Started</span>
+                <span>Sign Up / Log In</span>
                 <ArrowRight className="h-4 w-4" />
               </a>
             )}
@@ -432,10 +430,16 @@ export function LandingPage({
 
           <div className="flex shrink-0 flex-wrap gap-3">
             {isAuthenticated ? (
-              <M3Button variant="filled" size="lg" onClick={onGoToStudio}>
-                <span>Open Your Studio</span>
-                <ArrowRight className="h-4 w-4" />
-              </M3Button>
+              <>
+                <M3Button variant="outlined" size="lg" onClick={onSwitchAccount}>
+                  <LogOut className="h-4 w-4" />
+                  <span>Login / Switch</span>
+                </M3Button>
+                <M3Button variant="filled" size="lg" onClick={onGoToStudio}>
+                  <span>Open Studio</span>
+                  <ArrowRight className="h-4 w-4" />
+                </M3Button>
+              </>
             ) : (
               <a
                 href="/login"
@@ -446,7 +450,7 @@ export function LandingPage({
                 className={m3ButtonClassName('filled', 'lg')}
               >
                 <LogIn className="h-4 w-4" />
-                <span>Go to Login Page</span>
+                <span>Sign Up / Log In</span>
               </a>
             )}
           </div>

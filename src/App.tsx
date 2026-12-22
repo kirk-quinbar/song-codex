@@ -305,7 +305,6 @@ function WorkspaceShell() {
     return (
       <LandingPage
         isAuthenticated={Boolean(user)}
-        userLabel={user?.displayName || user?.email || undefined}
         onGoToLogin={() => navigateToRoute('login')}
         onGoToStudio={() => navigateToRoute('home')}
         onSwitchAccount={() => {
