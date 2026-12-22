@@ -1,33 +1,33 @@
 {
   "project_info": {
-    "project_number": "575846060382",
-    "project_id": "song-codex",
-    "storage_bucket": "song-codex.firebasestorage.app"
+    "project_number": "YOUR_PROJECT_NUMBER",
+    "project_id": "YOUR_FIREBASE_PROJECT_ID",
+    "storage_bucket": "YOUR_FIREBASE_PROJECT_ID.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:575846060382:android:248006cb778556a0f1ffcf",
+        "mobilesdk_app_id": "YOUR_ANDROID_MOBILESDK_APP_ID",
         "android_client_info": {
           "package_name": "app.songcodex.android"
         }
       },
       "oauth_client": [
         {
-          "client_id": "575846060382-bt9js9kao6ug81pmn41hgqadpcur7rlh.apps.googleusercontent.com",
+          "client_id": "YOUR_WEB_OAUTH_CLIENT_ID.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyCWegked4RfqnEZyELXmvAnvp4zVBuJ-aM"
+          "current_key": "YOUR_ANDROID_FIREBASE_API_KEY"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "575846060382-bt9js9kao6ug81pmn41hgqadpcur7rlh.apps.googleusercontent.com",
+              "client_id": "YOUR_WEB_OAUTH_CLIENT_ID.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

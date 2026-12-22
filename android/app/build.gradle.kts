@@ -1,3 +1,5 @@
+import java.util.Base64
+import org.gradle.api.GradleException
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -5,6 +7,29 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.services)
+}
+
+val googleServicesFile = layout.projectDirectory.file("google-services.json").asFile
+if (!googleServicesFile.exists()) {
+    val encodedConfig = System.getenv("GOOGLE_SERVICES_JSON_BASE64")?.trim()
+    if (!encodedConfig.isNullOrEmpty()) {
+        googleServicesFile.writeBytes(Base64.getDecoder().decode(encodedConfig))
+    }
+}
+
+tasks.configureEach {
+    if (name.endsWith("GoogleServices")) {
+        doFirst {
+            if (!googleServicesFile.exists()) {
+                throw GradleException(
+                    "Missing android/app/google-services.json. Download it via Firebase CLI " +
+                        "(`npx -y firebase-tools@latest apps:sdkconfig ANDROID <ANDROID_APP_ID> --project song-codex --out android/app/google-services.json`), " +
+                        "copy android/app/google-services.example.json with your Firebase credentials, " +
+                        "or set GOOGLE_SERVICES_JSON_BASE64."
+                )
+            }
+        }
+    }
 }
 
 android {

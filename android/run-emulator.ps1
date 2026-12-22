@@ -45,6 +45,18 @@ if (-not (Get-Command java -ErrorAction SilentlyContinue)) {
 
 Push-Location $AndroidRoot
 try {
+    # Ensure gitignored Firebase config exists locally before building
+    $GoogleServicesPath = Join-Path $AndroidRoot "app\google-services.json"
+    if (-not (Test-Path $GoogleServicesPath)) {
+        if ($env:GOOGLE_SERVICES_JSON_BASE64) {
+            [IO.File]::WriteAllBytes($GoogleServicesPath, [Convert]::FromBase64String($env:GOOGLE_SERVICES_JSON_BASE64.Trim()))
+            Write-Host "Restored app\google-services.json from GOOGLE_SERVICES_JSON_BASE64." -ForegroundColor Yellow
+        } elseif (-not $SkipBuild) {
+            Write-Error "Missing android/app/google-services.json. Run 'npx -y firebase-tools@latest apps:sdkconfig ANDROID <ANDROID_APP_ID> --project song-codex --out android/app/google-services.json' or copy android/app/google-services.example.json."
+            exit 1
+        }
+    }
+
     # Locate Gradle runner
     $GradleCmd = $null
     if (Test-Path (Join-Path $AndroidRoot "gradlew.bat")) {
