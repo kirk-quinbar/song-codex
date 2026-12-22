@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "575846060382",
+    "project_id": "song-codex",
+    "storage_bucket": "song-codex.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:575846060382:android:248006cb778556a0f1ffcf",
+        "android_client_info": {
+          "package_name": "app.songcodex.android"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "575846060382-bt9js9kao6ug81pmn41hgqadpcur7rlh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWegked4RfqnEZyELXmvAnvp4zVBuJ-aM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "575846060382-bt9js9kao6ug81pmn41hgqadpcur7rlh.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

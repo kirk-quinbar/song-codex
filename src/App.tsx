@@ -1,18 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Menu } from 'lucide-react';
-import { AlbumsWorkspace } from './components/AlbumsWorkspace';
-import { ArtistsWorkspace } from './components/ArtistsWorkspace';
-import { AuthPage } from './components/AuthPage';
 import { BetaTag } from './components/BetaBadge';
-import { ContactView } from './components/ContactView';
-import { FirebaseSetupCard } from './components/FirebaseSetupCard';
-import { HomeView } from './components/HomeView';
-import { IdeasWorkspace } from './components/IdeasWorkspace';
 import { LandingPage } from './components/LandingPage';
-import { SettingsView } from './components/SettingsView';
 import { Sidebar, type NavPage } from './components/Sidebar';
 import { SiteFooter } from './components/SiteFooter';
-import { SongsWorkspace } from './components/SongsWorkspace';
 import { ThemeToggle } from './components/ThemeToggle';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -25,12 +16,76 @@ import type { Artist } from './types/artist';
 import type { Idea } from './types/idea';
 import type { Song } from './types/song';
 import {
+  CANONICAL_ORIGIN,
   getPathForRoute,
   getRouteFromPathname,
+  isIndexableRoute,
   isNavPage,
+  ROUTE_DESCRIPTIONS,
   ROUTE_TITLES,
   type AppRoute,
 } from './utils/navigation';
+
+const AuthPage = lazy(() =>
+  import('./components/AuthPage').then((m) => ({ default: m.AuthPage }))
+);
+const FirebaseSetupCard = lazy(() =>
+  import('./components/FirebaseSetupCard').then((m) => ({ default: m.FirebaseSetupCard }))
+);
+const HomeView = lazy(() =>
+  import('./components/HomeView').then((m) => ({ default: m.HomeView }))
+);
+const IdeasWorkspace = lazy(() =>
+  import('./components/IdeasWorkspace').then((m) => ({ default: m.IdeasWorkspace }))
+);
+const SongsWorkspace = lazy(() =>
+  import('./components/SongsWorkspace').then((m) => ({ default: m.SongsWorkspace }))
+);
+const ArtistsWorkspace = lazy(() =>
+  import('./components/ArtistsWorkspace').then((m) => ({ default: m.ArtistsWorkspace }))
+);
+const AlbumsWorkspace = lazy(() =>
+  import('./components/AlbumsWorkspace').then((m) => ({ default: m.AlbumsWorkspace }))
+);
+const SettingsView = lazy(() =>
+  import('./components/SettingsView').then((m) => ({ default: m.SettingsView }))
+);
+const ContactView = lazy(() =>
+  import('./components/ContactView').then((m) => ({ default: m.ContactView }))
+);
+
+function RouteLoadingFallback({ label = 'Loading workspace...' }: { label?: string }) {
+  return (
+    <div className="flex h-full min-h-[260px] items-center justify-center bg-[var(--md-sys-color-surface)]">
+      <div className="flex flex-col items-center gap-3">
+        <div className="h-9 w-9 animate-spin rounded-full border-3 border-[var(--md-sys-color-primary)] border-t-transparent" />
+        <p className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">
+          {label}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function updateHeadMetaTag(attr: 'name' | 'property', key: string, content: string) {
+  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
+
+function updateCanonicalLink(href: string) {
+  let el = document.head.querySelector('link[rel="canonical"]');
+  if (!el) {
+    el = document.createElement('link');
+    el.setAttribute('rel', 'canonical');
+    document.head.appendChild(el);
+  }
+  el.setAttribute('href', href);
+}
 
 function WorkspaceShell() {
   const { user, loading: authLoading, configured, logout } = useAuth();
@@ -75,12 +130,22 @@ function WorkspaceShell() {
   }, [activeRoute, authLoading, navigateToRoute, user]);
 
   useEffect(() => {
-    if (authLoading) return;
     const expectedPath = getPathForRoute(activeRoute);
-    if (window.location.pathname !== expectedPath) {
+    if (!authLoading && window.location.pathname !== expectedPath) {
       window.history.replaceState(null, '', expectedPath);
     }
-    document.title = ROUTE_TITLES[activeRoute];
+    const title = ROUTE_TITLES[activeRoute];
+    const description = ROUTE_DESCRIPTIONS[activeRoute];
+    const canonicalUrl = `${CANONICAL_ORIGIN}${expectedPath}`;
+    const robotsDirective = isIndexableRoute(activeRoute) ? 'index, follow' : 'noindex, nofollow';
+
+    document.title = title;
+    updateHeadMetaTag('name', 'description', description);
+    updateHeadMetaTag('name', 'robots', robotsDirective);
+    updateHeadMetaTag('property', 'og:title', title);
+    updateHeadMetaTag('property', 'og:description', description);
+    updateHeadMetaTag('property', 'og:url', canonicalUrl);
+    updateCanonicalLink(canonicalUrl);
   }, [activeRoute, authLoading]);
 
   useEffect(() => {
@@ -228,22 +293,14 @@ function WorkspaceShell() {
   }, [user, albumsRetryToken]);
 
   if (!configured) {
-    return <FirebaseSetupCard />;
-  }
-
-  if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--md-sys-color-surface)]">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-9 w-9 animate-spin rounded-full border-3 border-[var(--md-sys-color-primary)] border-t-transparent" />
-          <p className="text-sm font-medium text-[var(--md-sys-color-on-surface-variant)]">
-            Loading workspace...
-          </p>
-        </div>
-      </div>
+      <Suspense fallback={<RouteLoadingFallback label="Loading setup..." />}>
+        <FirebaseSetupCard />
+      </Suspense>
     );
   }
 
+  // Render the public landing page immediately so crawlers and visitors see content without waiting on Firebase Auth.
   if (activeRoute === 'landing') {
     return (
       <LandingPage
@@ -261,8 +318,20 @@ function WorkspaceShell() {
     );
   }
 
+  if (authLoading) {
+    return (
+      <div className="min-h-screen">
+        <RouteLoadingFallback />
+      </div>
+    );
+  }
+
   if (!user) {
-    return <AuthPage onBackToLanding={() => navigateToRoute('landing')} />;
+    return (
+      <Suspense fallback={<RouteLoadingFallback label="Loading sign in..." />}>
+        <AuthPage onBackToLanding={() => navigateToRoute('landing')} />
+      </Suspense>
+    );
   }
 
   const activePage: NavPage = isNavPage(activeRoute) ? activeRoute : 'home';
@@ -298,61 +367,63 @@ function WorkspaceShell() {
         </header>
 
         <main className="min-h-0 flex-1 overflow-hidden">
-          {activePage === 'home' && (
-            <HomeView
-              activeIdeaCount={ideas.filter((idea) => !idea.archived).length}
-              archivedIdeaCount={ideas.filter((idea) => idea.archived).length}
-              artistCount={artists.length}
-              albumCount={albums.length}
-              songCount={songs.length}
-              onNavigate={navigateToPage}
-            />
-          )}
-          {activePage === 'ideas' && (
-            <IdeasWorkspace
-              ideas={ideas}
-              loading={ideasLoading}
-              firestoreError={ideasError}
-              onRetryFirestore={() => setIdeasRetryToken((n) => n + 1)}
-              selectedIdeaId={selectedIdeaId}
-              onSelectIdeaId={setSelectedIdeaId}
-            />
-          )}
-          {activePage === 'songs' && (
-            <SongsWorkspace
-              songs={songs}
-              artists={artists}
-              albums={albums}
-              loading={songsLoading}
-              firestoreError={songsError}
-              onRetryFirestore={() => setSongsRetryToken((n) => n + 1)}
-              selectedSongId={selectedSongId}
-              onSelectSongId={setSelectedSongId}
-            />
-          )}
-          {activePage === 'artists' && (
-            <ArtistsWorkspace
-              artists={artists}
-              loading={artistsLoading}
-              firestoreError={artistsError}
-              onRetryFirestore={() => setArtistsRetryToken((n) => n + 1)}
-              selectedArtistId={selectedArtistId}
-              onSelectArtistId={setSelectedArtistId}
-            />
-          )}
-          {activePage === 'albums' && (
-            <AlbumsWorkspace
-              albums={albums}
-              artists={artists}
-              loading={albumsLoading}
-              firestoreError={albumsError}
-              onRetryFirestore={() => setAlbumsRetryToken((n) => n + 1)}
-              selectedAlbumId={selectedAlbumId}
-              onSelectAlbumId={setSelectedAlbumId}
-            />
-          )}
-          {activePage === 'settings' && <SettingsView />}
-          {activePage === 'contact' && <ContactView />}
+          <Suspense fallback={<RouteLoadingFallback />}>
+            {activePage === 'home' && (
+              <HomeView
+                activeIdeaCount={ideas.filter((idea) => !idea.archived).length}
+                archivedIdeaCount={ideas.filter((idea) => idea.archived).length}
+                artistCount={artists.length}
+                albumCount={albums.length}
+                songCount={songs.length}
+                onNavigate={navigateToPage}
+              />
+            )}
+            {activePage === 'ideas' && (
+              <IdeasWorkspace
+                ideas={ideas}
+                loading={ideasLoading}
+                firestoreError={ideasError}
+                onRetryFirestore={() => setIdeasRetryToken((n) => n + 1)}
+                selectedIdeaId={selectedIdeaId}
+                onSelectIdeaId={setSelectedIdeaId}
+              />
+            )}
+            {activePage === 'songs' && (
+              <SongsWorkspace
+                songs={songs}
+                artists={artists}
+                albums={albums}
+                loading={songsLoading}
+                firestoreError={songsError}
+                onRetryFirestore={() => setSongsRetryToken((n) => n + 1)}
+                selectedSongId={selectedSongId}
+                onSelectSongId={setSelectedSongId}
+              />
+            )}
+            {activePage === 'artists' && (
+              <ArtistsWorkspace
+                artists={artists}
+                loading={artistsLoading}
+                firestoreError={artistsError}
+                onRetryFirestore={() => setArtistsRetryToken((n) => n + 1)}
+                selectedArtistId={selectedArtistId}
+                onSelectArtistId={setSelectedArtistId}
+              />
+            )}
+            {activePage === 'albums' && (
+              <AlbumsWorkspace
+                albums={albums}
+                artists={artists}
+                loading={albumsLoading}
+                firestoreError={albumsError}
+                onRetryFirestore={() => setAlbumsRetryToken((n) => n + 1)}
+                selectedAlbumId={selectedAlbumId}
+                onSelectAlbumId={setSelectedAlbumId}
+              />
+            )}
+            {activePage === 'settings' && <SettingsView />}
+            {activePage === 'contact' && <ContactView />}
+          </Suspense>
         </main>
 
         <SiteFooter />

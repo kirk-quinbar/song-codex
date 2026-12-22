@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <group
+        android:scaleX="0.68"
+        android:scaleY="0.68"
+        android:translateX="10.2"
+        android:translateY="11.2">
+        <!-- Open codex outer cover -->
+        <path
+            android:pathData="M10.5,27.5 L8.2,49.2 H27.2 C28.8,52.2 35.2,52.2 36.8,49.2 H55.8 L53.5,27.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3.2" />
+        <!-- Left open page -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M13.5,24.8 C19.5,22.2 26,23.2 30.4,26.8 V46.2 C25.2,43.2 18.2,42.6 12,45.2 L13.5,24.8 Z" />
+        <!-- Right open page -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M50.5,24.8 C44.5,22.2 38,23.2 33.6,26.8 V46.2 C38.8,43.2 45.8,42.6 52,45.2 L50.5,24.8 Z" />
+        <!-- Lyric lines on left page -->
+        <path
+            android:pathData="M17,29.8 Q21.5,28.8 25.8,30.3 M16.4,35.1 Q21,34.1 25.3,35.6 M15.8,40.4 Q20.4,39.4 24.8,40.9"
+            android:strokeColor="#4F378B"
+            android:strokeLineCap="round"
+            android:strokeWidth="2.4" />
+        <!-- Beamed double eighth note -->
+        <path
+            android:fillColor="#EADDFF"
+            android:pathData="M34.6,34.4 V18.0 L46.4,14.6 V31.0"
+            android:strokeColor="#EADDFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="3.2" />
+        <path
+            android:fillColor="#EADDFF"
+            android:pathData="M33.0,16.6 Q33.0,15.6 34.0,15.3 L46.8,11.6 Q48.0,11.3 48.0,12.5 V16.4 Q48.0,17.4 47.0,17.7 L34.2,21.4 Q33.0,21.7 33.0,20.5 Z" />
+        <path
+            android:fillColor="#EADDFF"
+            android:pathData="M27,35.2 a4.5,3.5 0 1,0 9,0 a4.5,3.5 0 1,0 -9,0" />
+        <path
+            android:fillColor="#EADDFF"
+            android:pathData="M38.8,31.8 a4.5,3.5 0 1,0 9,0 a4.5,3.5 0 1,0 -9,0" />
+        <!-- Gold inspiration sparkle -->
+        <path
+            android:fillColor="#FCD34D"
+            android:pathData="M54.8,11.2 Q55.2,15.4 59.4,15.8 Q55.2,16.2 54.8,20.4 Q54.4,16.2 50.2,15.8 Q54.4,15.4 54.8,11.2 Z" />
+    </group>
+</vector>

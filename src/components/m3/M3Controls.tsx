@@ -38,6 +38,14 @@ const BUTTON_SIZE_CLASSES: Record<M3ButtonSize, string> = {
   lg: 'px-6 py-3 text-sm gap-2',
 };
 
+export function m3ButtonClassName(
+  variant: M3ButtonVariant = 'filled',
+  size: M3ButtonSize = 'sm',
+  extra = ''
+): string {
+  return `inline-flex items-center justify-center rounded-full font-medium tracking-wide transition disabled:pointer-events-none disabled:opacity-45 ${BUTTON_VARIANT_CLASSES[variant]} ${BUTTON_SIZE_CLASSES[size]} ${extra}`;
+}
+
 /** Material 3 pill-shaped action button following M3 Filled, Tonal, Outlined, and Text roles. */
 export function M3Button({
   variant = 'filled',
@@ -50,7 +58,7 @@ export function M3Button({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center rounded-full font-medium tracking-wide transition disabled:pointer-events-none disabled:opacity-45 ${BUTTON_VARIANT_CLASSES[variant]} ${BUTTON_SIZE_CLASSES[size]} ${className}`}
+      className={m3ButtonClassName(variant, size, className)}
       {...props}
     >
       {children}

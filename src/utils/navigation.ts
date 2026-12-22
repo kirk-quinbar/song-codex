@@ -2,6 +2,8 @@ import type { NavPage } from '../components/Sidebar';
 
 export type AppRoute = NavPage | 'landing' | 'login';
 
+export const CANONICAL_ORIGIN = 'https://songcodex.app';
+
 export const ROUTE_PATHS: Record<AppRoute, string> = {
   landing: '/',
   login: '/login',
@@ -25,6 +27,24 @@ export const ROUTE_TITLES: Record<AppRoute, string> = {
   settings: 'Settings — SongCodex',
   contact: 'Contact Us — SongCodex',
 };
+
+export const ROUTE_DESCRIPTIONS: Record<AppRoute, string> = {
+  landing:
+    'Organize your songwriting catalog in one cloud-synced studio. Capture lyric ideas, manage artists and band members, curate albums, and craft songs with revision history.',
+  login:
+    'Sign in or create your SongCodex account with Google or Email & Password to sync your ideas, artists, albums, and songs.',
+  home: 'Overview of your SongCodex songwriting studio and workspaces.',
+  ideas: 'Capture, search, archive, and restore song ideas in SongCodex.',
+  artists: 'Manage artist profiles, artwork, and band member rosters in SongCodex.',
+  albums: 'Curate album releases and track collections in SongCodex.',
+  songs: 'Write song descriptions, production styles, lyrics, and revisions in SongCodex.',
+  settings: 'Manage your SongCodex theme and account profile settings.',
+  contact: 'Send feedback, questions, or feature suggestions to the SongCodex team.',
+};
+
+export function isIndexableRoute(route: AppRoute): boolean {
+  return route === 'landing' || route === 'login';
+}
 
 export function isNavPage(route: AppRoute): route is NavPage {
   return route !== 'landing' && route !== 'login';

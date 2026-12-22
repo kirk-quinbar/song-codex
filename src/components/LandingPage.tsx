@@ -17,7 +17,7 @@ import {
   Users,
 } from 'lucide-react';
 import { BetaBadge, BetaTag } from './BetaBadge';
-import { M3Button } from './m3/M3Controls';
+import { M3Button, m3ButtonClassName } from './m3/M3Controls';
 import { SiteFooter } from './SiteFooter';
 import { SongCodexIcon } from './SongCodexIcon';
 import { ThemeToggle } from './ThemeToggle';
@@ -181,10 +181,17 @@ export function LandingPage({
                 </M3Button>
               </>
             ) : (
-              <M3Button variant="filled" size="sm" onClick={onGoToLogin}>
+              <a
+                href="/login"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onGoToLogin();
+                }}
+                className={m3ButtonClassName('filled', 'sm')}
+              >
                 <LogIn className="h-4 w-4" />
                 <span>Log In</span>
-              </M3Button>
+              </a>
             )}
           </div>
         </div>
@@ -217,16 +224,23 @@ export function LandingPage({
                   <ArrowRight className="h-4 w-4" />
                 </M3Button>
                 <M3Button variant="outlined" size="lg" onClick={onSwitchAccount}>
-                  <LogIn className="h-4 w-4" />
-                  <span>Go to Login Page</span>
+                  <LogOut className="h-4 w-4" />
+                  <span>Login / Switch</span>
                 </M3Button>
               </>
             ) : (
-              <M3Button variant="filled" size="lg" onClick={onGoToLogin}>
+              <a
+                href="/login"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onGoToLogin();
+                }}
+                className={m3ButtonClassName('filled', 'lg')}
+              >
                 <LogIn className="h-4 w-4" />
                 <span>Sign In / Get Started</span>
                 <ArrowRight className="h-4 w-4" />
-              </M3Button>
+              </a>
             )}
           </div>
         </section>
@@ -292,6 +306,11 @@ export function LandingPage({
                 <img
                   key={slide.id}
                   src={slide.image}
+                  width={1280}
+                  height={720}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  fetchPriority={index === 0 ? 'high' : 'low'}
                   alt={`${slide.title} workspace banner`}
                   className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
                     index === activeIndex ? 'opacity-100' : 'pointer-events-none opacity-0'
@@ -418,10 +437,17 @@ export function LandingPage({
                 <ArrowRight className="h-4 w-4" />
               </M3Button>
             ) : (
-              <M3Button variant="filled" size="lg" onClick={onGoToLogin}>
+              <a
+                href="/login"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onGoToLogin();
+                }}
+                className={m3ButtonClassName('filled', 'lg')}
+              >
                 <LogIn className="h-4 w-4" />
                 <span>Go to Login Page</span>
-              </M3Button>
+              </a>
             )}
           </div>
         </section>

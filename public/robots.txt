@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /$
+Allow: /login$
+Disallow: /home
+Disallow: /ideas
+Disallow: /artists
+Disallow: /albums
+Disallow: /songs
+Disallow: /settings
+Disallow: /contact
+
+Sitemap: https://songcodex.app/sitemap.xml
