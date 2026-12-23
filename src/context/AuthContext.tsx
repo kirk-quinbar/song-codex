@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import {
   createUserWithEmailAndPassword,
+  getAdditionalUserInfo,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
@@ -10,6 +11,7 @@ import {
   type User,
 } from 'firebase/auth';
 import { auth, googleProvider, isFirebaseConfigured } from '../lib/firebase';
+import { trackSignUpConversion } from '../utils/analytics';
 
 interface AuthContextValue {
   user: User | null;
@@ -52,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUpWithEmail = async (email: string, password: string, displayName?: string) => {
     if (!auth) throw new Error('Firebase Auth is not configured.');
     const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    trackSignUpConversion('email');
     if (displayName && displayName.trim()) {
       await updateProfile(credential.user, { displayName: displayName.trim() });
       setUser({ ...credential.user });
@@ -60,7 +63,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = async () => {
     if (!auth || !googleProvider) throw new Error('Firebase Auth is not configured.');
-    await signInWithPopup(auth, googleProvider);
+    const credential = await signInWithPopup(auth, googleProvider);
+    if (getAdditionalUserInfo(credential)?.isNewUser) {
+      trackSignUpConversion('google');
+    }
   };
 
   const resetPassword = async (email: string) => {
