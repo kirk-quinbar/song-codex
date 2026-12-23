@@ -4,6 +4,7 @@ import { M3Button } from './m3/M3Controls';
 interface EditorFooterBarProps {
   entityName: string;
   isCreating: boolean;
+  hasChanges?: boolean;
   saving: boolean;
   deleting: boolean;
   confirmDelete: boolean;
@@ -18,6 +19,7 @@ interface EditorFooterBarProps {
 export function EditorFooterBar({
   entityName,
   isCreating,
+  hasChanges = true,
   saving,
   deleting,
   confirmDelete,
@@ -91,7 +93,12 @@ export function EditorFooterBar({
           </>
         )}
 
-        <M3Button type="submit" variant="filled" size="sm" disabled={saving}>
+        <M3Button
+          type="submit"
+          variant="filled"
+          size="sm"
+          disabled={saving || (!isCreating && !hasChanges)}
+        >
           <Save className="h-3.5 w-3.5" />
           <span>{saving ? 'Saving...' : isCreating ? `Create ${entityName}` : 'Save Changes'}</span>
         </M3Button>

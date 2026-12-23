@@ -172,7 +172,8 @@ export function ArtistsWorkspace({
 
   const handleSave = async (e?: FormEvent) => {
     if (e) e.preventDefault();
-    if (!user) return;
+    if (!user || saving) return;
+    if (!isCreating && selectedArtist && !isDirty) return;
     if (!draft.artistName.trim()) {
       setFeedback({ type: 'error', message: 'Please enter an artist name.' });
       return;
@@ -569,6 +570,7 @@ export function ArtistsWorkspace({
           <EditorFooterBar
             entityName="Artist"
             isCreating={isCreating || !selectedArtist}
+            hasChanges={isDirty}
             saving={saving}
             deleting={deleting}
             confirmDelete={confirmDelete}

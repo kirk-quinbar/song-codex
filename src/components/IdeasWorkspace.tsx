@@ -152,7 +152,8 @@ export function IdeasWorkspace({
 
   const handleSave = async (e?: FormEvent) => {
     if (e) e.preventDefault();
-    if (!user) return;
+    if (!user || saving) return;
+    if (!isCreating && selectedIdea && !isDirty) return;
     if (viewMode === 'archived' && !isCreating && !selectedIdea) return;
     if (!draft.title.trim()) {
       setFeedback({ type: 'error', message: 'Please enter a title for your idea.' });
@@ -535,6 +536,7 @@ export function IdeasWorkspace({
             <EditorFooterBar
               entityName="Idea"
               isCreating={isCreating || !selectedIdea}
+              hasChanges={isDirty}
               saving={saving}
               deleting={deleting}
               confirmDelete={confirmDelete}

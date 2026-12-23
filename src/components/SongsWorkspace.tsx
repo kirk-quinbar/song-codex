@@ -246,7 +246,8 @@ export function SongsWorkspace({
 
   const handleSave = async (e?: FormEvent) => {
     if (e) e.preventDefault();
-    if (!user) return;
+    if (!user || saving) return;
+    if (!isCreating && selectedSong && !isDirty) return;
     if (!draft.title.trim()) {
       setFeedback({ type: 'error', message: 'Please enter a title for your song.' });
       return;
@@ -823,6 +824,7 @@ export function SongsWorkspace({
           <EditorFooterBar
             entityName="Song"
             isCreating={isCreating || !selectedSong}
+            hasChanges={isDirty}
             saving={saving}
             deleting={deleting}
             confirmDelete={confirmDelete}

@@ -1,6 +1,11 @@
 {
-  "currentVersion": "1.0.1",
+  "currentVersion": "1.0.2",
   "versions": [
+    {
+      "version": "1.0.2",
+      "message": "Disable Save Changes until fields change and update Android Gradle setup",
+      "releasedAt": "2026-12-23T02:51:29.122Z"
+    },
     {
       "version": "1.0.1",
       "message": "Remove android/app/google-services.json from repo and add template-based setup",

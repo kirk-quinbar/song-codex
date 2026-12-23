@@ -165,7 +165,8 @@ export function AlbumsWorkspace({
 
   const handleSave = async (e?: FormEvent) => {
     if (e) e.preventDefault();
-    if (!user) return;
+    if (!user || saving) return;
+    if (!isCreating && selectedAlbum && !isDirty) return;
     if (!draft.title.trim()) {
       setFeedback({ type: 'error', message: 'Please enter a title for your album.' });
       return;
@@ -548,6 +549,7 @@ export function AlbumsWorkspace({
           <EditorFooterBar
             entityName="Album"
             isCreating={isCreating || !selectedAlbum}
+            hasChanges={isDirty}
             saving={saving}
             deleting={deleting}
             confirmDelete={confirmDelete}
